@@ -30,7 +30,8 @@ let handler = async (m, { conn, user }) => {
 }
 
 handler.command = /^(s|sticker|stiker)$/i
-handler.tags = ['sticker','s','stiker']
+handler.help = ['s']
+handler.tags = ['sticker']
 handler.registered = true
 
 export default handler
