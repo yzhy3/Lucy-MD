@@ -84,8 +84,9 @@ return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(v => String(v
 
 const ownerName = () => [].concat(global.config.owner)[0]?.name ?? 'Owner'
 
+
 let handler = async (m, { conn, usedPrefix, user, chat }) => {
-const p = usedPrefix
+ m.react('🍂')
 
 const inicio = caja(null, [
 ` _¡Hola, @${m.sender.split('@')[0]}! soy *${global.config.bot.name}*._`,
