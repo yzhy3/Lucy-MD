@@ -1,7 +1,6 @@
 import fs from 'fs'
 import { fileURLToPath } from 'url'
 import os from 'os'
-import sharp from 'sharp'
 
 const bannerPath = fileURLToPath(new URL('../storage/img/menu.jpg', import.meta.url))
 
@@ -162,38 +161,20 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const text = _text.trim()
     const mentions = [m.sender]
     
-    // ─── Cargar imagen ───
-    let thumbnail = null
+    // ─── Envío simple: imagen + caption ───
     if (fs.existsSync(bannerPath)) {
-      try {
-        // Redimensionar para que pese menos y se vea bien
-        thumbnail = await sharp(bannerPath)
-          .resize(500, 500, { fit: 'cover' })
-          .jpeg({ quality: 80 })
-          .toBuffer()
-      } catch (e) {
-        console.error('[MENU] Error procesando imagen:', e)
-        thumbnail = fs.readFileSync(bannerPath)
-      }
+      await conn.sendMessage(m.chat, {
+        image: fs.readFileSync(bannerPath),
+        caption: text,
+        mentions
+      })
+    } else {
+      // Si no hay imagen, solo texto
+      await conn.sendMessage(m.chat, {
+        text,
+        mentions
+      })
     }
-    
-    // ─── Envío clásico Sylphiette (texto + AdReply) ───
-    await conn.sendMessage(m.chat, {
-      text,
-      contextInfo: {
-        mentionedJid: mentions,
-        isForwarded: true,
-        forwardingScore: 999,
-        externalAdReply: {
-          title: `${name}, Thanks for using ${botName}`,
-          body: `あ ${botName}`,
-          thumbnail: thumbnail,
-          sourceUrl: '',
-          mediaType: 1,
-          renderLargerThumbnail: true
-        }
-      }
-    })
     
   } catch (e) {
     console.error('[MENU] Error:', e)
