@@ -1,3 +1,5 @@
+<img src="https://files.catbox.moe/wwrr56.jpg" />
+
 <div align="center">
 
 [![WhatsApp](https://img.shields.io/badge/CHANNEL-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://whatsapp.com/channel/0029Vb8luQW7tkjDFECAgn07)
