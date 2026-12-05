@@ -48,7 +48,7 @@ handler.command = [...comandosAudio, ...comandosVideo]
 handler.descarga = true
 handler.registered = true
 handler.help = ['play']
-handler.tag = ['descarga']
+handler.tag = ['dl']
 
 handler.diamonds = (m, { args, command }) => esLink(args[0]) ? precio(command) : 0
 
