@@ -91,10 +91,10 @@ const p = usedPrefix
 const inicio = caja(null, [
 ` _¡Hola, @${m.sender.split('@')[0]}! soy *${global.config.bot.name}*._`,
 ` ${saludo()}`,
-` 𖦹 𓈒 \`Creator :\` ${ownerName()}`,
-` 𖦹 𓈒 Version: ${global.config.bot.version}`
-` 𖦹 𓈒 Prefijo: ${p}`,
-` 𖦹 𓈒 Uptime: ${uptime()}`
+` ≡ \`Creator :\` ${ownerName()}_ 👑`,
+` 𖦹 𓈒 Version: ${global.config.bot.version}_ ⚙️`,
+` 𖦹 𓈒 Prefijo: ${p}_ 📎`,
+` 𖦹 𓈒 Uptime: ${uptime()}_ ⏳`
 ])
 
 const balance = caja('  📊 *「 BALANCE 」* 📊', [
