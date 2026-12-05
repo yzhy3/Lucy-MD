@@ -4,16 +4,12 @@ import os from 'os'
 
 const banner = fileURLToPath(new URL('../../storage/img/menu.jpg', import.meta.url))
 
-/* ──────────────────────────────────────────────
-   TAGS
-────────────────────────────────────────────── */
+
 const tags = {
   sticker: 'Stickers',
 }
 
-/* ──────────────────────────────────────────────
-   HELPERS
-────────────────────────────────────────────── */
+
 function ucapan() {
   const h = new Date().getHours()
   if (h >= 18) return 'Good night. 🌃'
@@ -32,9 +28,7 @@ function clockString(ms) {
 
 const ownerName = () => [].concat(global.config?.owner)?.[0]?.name ?? 'Owner'
 
-/* ──────────────────────────────────────────────
-   HANDLER
-────────────────────────────────────────────── */
+
 let handler = async (m, { conn, usedPrefix, user, chat }) => {
   try {
     m.react('🧝')
@@ -50,7 +44,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const botName = global.config?.bot?.name || global.wm || 'Sylphiette'
     const version = global.config?.bot?.version || '1.0.0'
     
-    // Help dinámico
+    
     let help = Object.values(global.plugins || {})
       .filter(plugin => !plugin.disabled)
       .map(plugin => ({
@@ -74,7 +68,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
       delete tags.ansfw
     }
     
-    // Template
+    // Fuck World 
     const before = `
 「 ${botName} ㊎ 」
 
@@ -143,7 +137,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const text = _text.trim()
     const mentions = [m.sender]
     
-    // ─── Envío simple: imagen + caption ───
+
     if (fs.existsSync(banner)) {
       await conn.sendMessage(m.chat, {
         image: fs.readFileSync(banner),
@@ -151,7 +145,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
         mentions
       })
     } else {
-      // Si no hay imagen, solo texto
+
       await conn.sendMessage(m.chat, {
         text,
         mentions
