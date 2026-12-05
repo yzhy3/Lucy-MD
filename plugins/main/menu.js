@@ -92,7 +92,7 @@ const inicio = caja(null, [
 ` _¡Hola, @${m.sender.split('@')[0]}! soy *${global.config.bot.name}*._`,
 ` ${saludo()}`,
 ` ≡ \`Creator :\` ${ownerName()}_ 👑`,
-` _Version: ${global.config.bot.version}_ ⚙️`,
+`_ 𖦹 𓈒 Versi: ${global.config.bot.version}_ ⚙️`,
 ` _Prefijo: ${p}_ 📎`,
 ` _Uptime: ${uptime()}_ ⏳`
 ])
