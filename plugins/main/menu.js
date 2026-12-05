@@ -3,8 +3,7 @@ import { fileURLToPath } from 'url'
 import os from 'os'
 import sharp from 'sharp'
 
-const banner = fileURLToPath(new URL('../storage/img/menu.jpg', import.meta.url))
-const thumbPath = fileURLToPath(new URL('../storage/img/doc_image.jpg', import.meta.url))
+const bannerPath = fileURLToPath(new URL('../storage/img/menu.jpg', import.meta.url))
 
 /* ──────────────────────────────────────────────
    TAGS
@@ -70,7 +69,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const botName = global.config?.bot?.name || global.wm || 'Sylphiette'
     const version = global.config?.bot?.version || '1.0.0'
     
-    // ─── Help dinámico desde plugins ───
+    // Help dinámico
     let help = Object.values(global.plugins || {})
       .filter(plugin => !plugin.disabled)
       .map(plugin => ({
@@ -78,8 +77,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
         tags: Array.isArray(plugin.tags) ? plugin.tags : [plugin.tags],
         prefix: 'customPrefix' in plugin,
         diamond: plugin.diamond,
-        premium: plugin.premium,
-        enabled: !plugin.disabled
+        premium: plugin.premium
       }))
     
     for (let plugin of help) {
@@ -90,17 +88,16 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
       }
     }
     
-    // Ocultar NSFW si el chat no lo tiene activo
     if (!chat?.nsfw) {
       delete tags.nsfw
       delete tags.ansfw
     }
     
-    // ─── Template ───
+    // Template
     const before = `
 「 ${botName} ㊎ 」
 
- round Hello @${m.sender.split('@')[0]}, ${ucapan()}
+次 Hello @${m.sender.split('@')[0]}, ${ucapan()}
 
   乂 \`U  S  E  R\`
   
@@ -165,46 +162,38 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const text = _text.trim()
     const mentions = [m.sender]
     
-    // ─── Envío estilo documento (Sylphiette) ───
-    try {
-      if (!fs.existsSync(banner)) {
-        return conn.sendMessage(m.chat, { text, mentions })
+    // ─── Cargar imagen ───
+    let thumbnail = null
+    if (fs.existsSync(bannerPath)) {
+      try {
+        // Redimensionar para que pese menos y se vea bien
+        thumbnail = await sharp(bannerPath)
+          .resize(500, 500, { fit: 'cover' })
+          .jpeg({ quality: 80 })
+          .toBuffer()
+      } catch (e) {
+        console.error('[MENU] Error procesando imagen:', e)
+        thumbnail = fs.readFileSync(bannerPath)
       }
-      
-      const img = fs.readFileSync(banner)
-      
-      let jpegThumbnail
-      if (fs.existsSync(thumbPath)) {
-        jpegThumbnail = await sharp(thumbPath).resize(400, 400).toBuffer()
-      } else {
-        jpegThumbnail = await sharp(banner).resize(400, 400).toBuffer()
-      }
-      
-      await conn.sendMessage(m.chat, {
-        document: img,
-        fileName: `${botName}`,
-        mimetype: 'image/png',
-        caption: text,
-        fileLength: 1900,
-        jpegThumbnail,
-        contextInfo: {
-          mentionedJid: mentions,
-          isForwarded: true,
-          forwardingScore: 999,
-          externalAdReply: {
-            title: '',
-            body: `あ ${botName}`,
-            thumbnail: img,
-            sourceUrl: '',
-            mediaType: 1,
-            renderLargerThumbnail: true
-          }
-        }
-      })
-    } catch (e) {
-      console.error('[MENU] Error enviando documento:', e)
-      await conn.sendMessage(m.chat, { text, mentions })
     }
+    
+    // ─── Envío clásico Sylphiette (texto + AdReply) ───
+    await conn.sendMessage(m.chat, {
+      text,
+      contextInfo: {
+        mentionedJid: mentions,
+        isForwarded: true,
+        forwardingScore: 999,
+        externalAdReply: {
+          title: `${name}, Thanks for using ${botName}`,
+          body: `あ ${botName}`,
+          thumbnail: thumbnail,
+          sourceUrl: '',
+          mediaType: 1,
+          renderLargerThumbnail: true
+        }
+      }
+    })
     
   } catch (e) {
     console.error('[MENU] Error:', e)
