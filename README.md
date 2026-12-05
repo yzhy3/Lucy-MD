@@ -1,4 +1,4 @@
-<img src="https://files.catbox.moe/rzkwko.jpg" />
+<img src="https://files.catbox.moe/tnmx1f.jpg" />
 
 <div align="center">
 
@@ -17,5 +17,5 @@
   <a href="https://github.com/yzhy3">
     <img src="https://github.com/yzhy3.png" width="110" height="110" alt="lzzin.xyz" />
   </a>
-  <p><strong>Lzzin</strong> — Creador</p>
+  <p><strong>yzhy3</strong> — Creador</p>
 </div>
