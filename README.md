@@ -1,3 +1,5 @@
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=150&section=header&text=Sylphiette%20&FontSize=30&fontColor=FFFFFF&animation=fadeIn" width="100%"/> 
+
 <img src="https://files.catbox.moe/tnmx1f.jpg" />
 
 <div align="center">
