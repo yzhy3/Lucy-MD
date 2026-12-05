@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280px" height="1280px" viewBox="0 0 1280 1280">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a1a1a"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#282828"/>
+      <stop offset="100%" stop-color="#121212"/>
+    </linearGradient>
+    <linearGradient id="greenGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1DB954"/>
+      <stop offset="100%" stop-color="#1ED760"/>
+    </linearGradient>
+    <clipPath id="albumClip">
+      <rect x="140" y="200" width="1000" height="1000" rx="20"/>
+    </clipPath>
+    <style>
+      @keyframes eq1 { 0%,100%{height:8px} 50%{height:24px} }
+      @keyframes eq2 { 0%,100%{height:24px} 50%{height:12px} }
+      @keyframes eq3 { 0%,100%{height:16px} 50%{height:32px} }
+      @keyframes eq4 { 0%,100%{height:28px} 50%{height:10px} }
+      @keyframes eq5 { 0%,100%{height:12px} 50%{height:28px} }
+      @keyframes pulse { 0%,100%{opacity:0.6} 50%{opacity:1} }
+      .eq-bar1 { animation: eq1 0.8s ease-in-out infinite; }
+      .eq-bar2 { animation: eq2 0.7s ease-in-out infinite; }
+      .eq-bar3 { animation: eq3 0.9s ease-in-out infinite; }
+      .eq-bar4 { animation: eq4 0.6s ease-in-out infinite; }
+      .eq-bar5 { animation: eq5 0.85s ease-in-out infinite; }
+      .pulse { animation: pulse 2s ease-in-out infinite; }
+      .text-main { font-family: 'Helvetica Neue', Arial, sans-serif; font-weight: 700; }
+      .text-sub { font-family: 'Helvetica Neue', Arial, sans-serif; font-weight: 400; }
+    </style>
+  </defs>
+
+  <!-- Fondo oscuro -->
+  <rect width="1280" height="1280" fill="url(#bgGrad)"/>
+
+  <!-- Círculo decorativo verde difuminado -->
+  <circle cx="640" cy="350" r="500" fill="#1DB954" opacity="0.06"/>
+
+  <!-- Tarjeta principal estilo Spotify -->
+  <rect x="100" y="160" width="1080" height="1080" rx="24" fill="url(#cardGrad)" stroke="#333" stroke-width="1"/>
+
+  <!-- Header: "Now Playing" -->
+  <text x="140" y="220" class="text-sub" font-size="22" fill="#B3B3B3" letter-spacing="3">REPRODUCIENDO AHORA</text>
+
+  <!-- Icono de onda animado (esquina superior derecha) -->
+  <g transform="translate(1080, 195)">
+    <rect class="eq-bar1" x="0" y="10" width="5" rx="2.5" height="20" fill="#1DB954"/>
+    <rect class="eq-bar2" x="10" y="5" width="5" rx="2.5" height="30" fill="#1DB954"/>
+    <rect class="eq-bar3" x="20" y="8" width="5" rx="2.5" height="24" fill="#1DB954"/>
+    <rect class="eq-bar4" x="30" y="3" width="5" rx="2.5" height="34" fill="#1DB954"/>
+    <rect class="eq-bar5" x="40" y="12" width="5" rx="2.5" height="16" fill="#1DB954"/>
+  </g>
+
+  <!-- Carátula del álbum (simulada con un disco/vinilo estilizado) -->
+  <g clip-path="url(#albumClip)">
+    <rect x="140" y="260" width="1000" height="1000" fill="#181818"/>
+    <!-- Círculo central tipo disco -->
+    <circle cx="640" cy="700" r="350" fill="#222"/>
+    <circle cx="640" cy="700" r="300" fill="#1a1a1a" stroke="#2a2a2a" stroke-width="2"/>
+    <circle cx="640" cy="700" r="250" fill="#222" stroke="#2a2a2a" stroke-width="1.5"/>
+    <circle cx="640" cy="700" r="200" fill="#1a1a1a"/>
+    <circle cx="640" cy="700" r="150" fill="url(#greenGrad)" opacity="0.9"/>
+    <!-- Icono de nota musical central -->
+    <path d="M660 650 l0 80 c0 10 -8 18 -18 18 c-10 0 -18 -8 -18 -18 c0 -10 8 -18 18 -18 c4 0 8 1 11 3 l0 -45 l-35 8 l0 52 c0 10 -8 18 -18 18 c-10 0 -18 -8 -18 -18 c0 -10 8 -18 18 -18 c4 0 8 1 11 3 l0 -60 l48 -11 z" fill="#000"/>
+    <!-- Brillo del vinilo -->
+    <ellipse cx="520" cy="580" rx="120" ry="80" fill="#ffffff" opacity="0.03" transform="rotate(-30 520 580)"/>
+  </g>
+
+  <!-- Título de la canción -->
+  <text x="140" y="1120" class="text-main" font-size="56" fill="#FFFFFF">Nombre del Grupo</text>
+
+  <!-- Artista -->
+  <text x="140" y="1160" class="text-sub" font-size="28" fill="#B3B3B3">fuera de nombre</text>
+
+  <!-- Corazón (like) -->
+  <g transform="translate(1140, 1100)">
+    <path d="M25 45 C15 35 0 20 0 10 C0 2 6 -2 12 -2 C18 -2 22 2 25 6 C28 2 32 -2 38 -2 C44 -2 50 2 50 10 C50 20 35 35 25 45Z" fill="none" stroke="#1DB954" stroke-width="3"/>
+  </g>
+
+  <!-- Barra de progreso -->
+  <rect x="140" y="1200" width="1000" height="6" rx="3" fill="#404040"/>
+  <rect x="140" y="1200" width="420" height="6" rx="3" fill="#1DB954"/>
+  <!-- Punto de la barra -->
+  <circle cx="560" cy="1203" r="8" fill="#FFFFFF"/>
+
+  <!-- Tiempos -->
+  <text x="140" y="1245" class="text-sub" font-size="18" fill="#B3B3B3">1:24</text>
+  <text x="1110" y="1245" class="text-sub" font-size="18" fill="#B3B3B3" text-anchor="end">3:45</text>
+
+  <!-- Controles del reproductor -->
+  <!-- Shuffle -->
+  <g transform="translate(420, 1270)" opacity="0.6">
+    <path d="M0 8 L20 8 M4 3 L0 8 L4 13" stroke="#B3B3B3" stroke-width="2" fill="none"/>
+    <path d="M20 8 L40 8 M36 3 L40 8 L36 13" stroke="#B3B3B3" stroke-width="2" fill="none"/>
+  </g>
+  <!-- Anterior -->
+  <g transform="translate(500, 1260)">
+    <polygon points="0,10 0,30 6,30 6,10" fill="#B3B3B3"/>
+    <polygon points="6,20 20,10 20,30" fill="#B3B3B3"/>
+  </g>
+  <!-- Play principal (círculo verde) -->
+  <g transform="translate(640, 1260)">
+    <circle cx="20" cy="20" r="32" fill="#1DB954"/>
+    <polygon points="14,10 30,20 14,30" fill="#000"/>
+  </g>
+  <!-- Siguiente -->
+  <g transform="translate(740, 1260)">
+    <polygon points="0,10 14,20 0,30" fill="#B3B3B3"/>
+    <polygon points="14,10 20,10 20,30 14,30" fill="#B3B3B3"/>
+  </g>
+  <!-- Repeat -->
+  <g transform="translate(820, 1270)" opacity="0.6">
+    <path d="M0 8 L4 8 M4 8 L4 3 M4 8 L20 8 L20 18 L16 18" stroke="#B3B3B3" stroke-width="2" fill="none"/>
+    <path d="M20 18 L20 13 M16 18 L0 18 L0 8 L4 8" stroke="#B3B3B3" stroke-width="2" fill="none"/>
+  </g>
+
+  <!-- Icono de Spotify (círculo con ondas) esquina inferior derecha -->
+  <g transform="translate(1120, 1250)" class="pulse">
+    <circle cx="20" cy="20" r="18" fill="#1DB954"/>
+    <path d="M11 14 Q20 10 30 14" stroke="#000" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M12 19 Q20 16 29 19" stroke="#000" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M13 24 Q20 21 28 24" stroke="#000" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- Frase decorativa superior -->
+  <text x="640" y="140" text-anchor="middle" class="text-sub" font-size="16" fill="#535353" letter-spacing="8">BIENVENIDO A TU PLAYLIST</text>
+
+  <!-- Línea decorativa -->
+  <line x1="440" y1="155" x2="840" y2="155" stroke="#1DB954" stroke-width="2" opacity="0.4"/>
+</svg>
