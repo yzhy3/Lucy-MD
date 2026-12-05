@@ -1,5 +1,5 @@
 {
-  "name": "Sulphiette",
+  "name": "Sylphiette",
   "version": "1.0.0",
   "description": "Bot de WhatsApp Multi-Dispositivo - Sylphiette",
   "type": "module",
@@ -15,7 +15,7 @@
   "keywords": [
     "whatsapp-bot",
     "baileys",
-    "kyoto"
+    "sylphiette"
   ],
   "author": "yzhy3",
   "license": "ISC",
