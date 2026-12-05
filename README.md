@@ -35,7 +35,7 @@ Sylphiette es un bot multifunción para WhatsApp impulsado por la librería `Bai
   <a href="https://github.com/SEBASby10"> </a>
   
   <a href="https://github.com/yzhy3/sylphiette/graphs/contributors">
-  <img src="href="https://contrib.rocks/image?repo=yzhy3/sylphiette" /> </a>
+  <img src="https://contrib.rocks/image?repo=yzhy3/sylphiette" /> </a>
   
 </p>
 
