@@ -11,18 +11,16 @@ const tags = {
   downloader: '❄️ DESCARGAS'
 }
 
-const defaultMenu = {
-  before: `Hola, @${m.sender.split('@')[0]}`
-}
-
 let handler = async (m, { conn }) => {
   try {
+    // 'm' is defined here inside the handler function scope
     let who = m.mentionedJid && m.mentionedJid[0] ? m.mentionedJid[0] : m.fromMe ? conn.user.jid : m.sender
     let mentions = [who]
     
-    let text = `${defaultMenu.before}\n\nAquí tienes el menú de comandos.`
+    // Define your menu text dynamically using 'm'
+    let text = `Hola, @${who.split('@')[0]}\n\nAquí tienes el menú de comandos.`
     let img = fs.readFileSync(banner)
-    let jpegThumbnail = img // O una versión minificada si lo prefieres
+    let jpegThumbnail = img
     
     await conn.sendMessage(m.chat, {
       document: img,
