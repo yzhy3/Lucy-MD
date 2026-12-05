@@ -1,12 +1,13 @@
 import fs from 'fs'
 import { fileURLToPath } from 'url'
-import moment from 'moment-timezone'
 import os from 'os'
+import sharp from 'sharp'
 
 const banner = fileURLToPath(new URL('../storage/img/menu.jpg', import.meta.url))
+const thumbPath = fileURLToPath(new URL('../storage/img/doc_image.jpg', import.meta.url))
 
 /* ──────────────────────────────────────────────
-   TAGS (puedes agregar más si quieres)
+   TAGS
 ────────────────────────────────────────────── */
 const tags = {
   main: 'Acerca de',
@@ -34,11 +35,11 @@ const tags = {
    HELPERS
 ────────────────────────────────────────────── */
 function ucapan() {
-  const time = moment.tz('America/Los_Angeles').format('HH')
-  if (time >= 18) return 'Good night. 🌃'
-  if (time >= 15) return 'Good afternoon. 🌇'
-  if (time >= 10) return 'Good afternoon. 🌇'
-  if (time >= 4) return 'Good morning. ⛅'
+  const h = new Date().getHours()
+  if (h >= 18) return 'Good night. 🌃'
+  if (h >= 15) return 'Good afternoon. 🌇'
+  if (h >= 10) return 'Good afternoon. 🌇'
+  if (h >= 4) return 'Good morning. ⛅'
   return 'Hello.'
 }
 
@@ -66,10 +67,10 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const totalreg = Object.keys(global.db?.data?.users || {}).length
     const rtotalreg = Object.values(global.db?.data?.users || {}).filter(u => u.registered).length
     const mode = global.opts?.self ? 'Private' : 'Public'
-    const botName = global.config?.bot?.name || 'Bot'
+    const botName = global.config?.bot?.name || global.wm || 'Sylphiette'
     const version = global.config?.bot?.version || '1.0.0'
     
-    // ─── Construir help desde plugins (DINÁMICO) ───
+    // ─── Help dinámico desde plugins ───
     let help = Object.values(global.plugins || {})
       .filter(plugin => !plugin.disabled)
       .map(plugin => ({
@@ -81,7 +82,6 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
         enabled: !plugin.disabled
       }))
     
-    // Agregar tags que existan en plugins pero no en la lista
     for (let plugin of help) {
       if (plugin?.tags) {
         for (let tag of plugin.tags) {
@@ -90,13 +90,13 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
       }
     }
     
-    // Si el chat no tiene nsfw, ocultamos esas categorías
+    // Ocultar NSFW si el chat no lo tiene activo
     if (!chat?.nsfw) {
       delete tags.nsfw
       delete tags.ansfw
     }
     
-    // ─── Template estilo Sylphiette ───
+    // ─── Template ───
     const before = `
 「 ${botName} ㊎ 」
 
@@ -141,7 +141,6 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const footer = `\n`
     const after = `\n${botName} | Powered By ${ownerName()}`
     
-    // ─── Armar el texto del menú ───
     let _text = [
       before,
       ...Object.keys(tags).map(tag => {
@@ -166,34 +165,50 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const text = _text.trim()
     const mentions = [m.sender]
     
-    // ─── Envío estilo Sylphiette (texto + externalAdReply) ───
-    const message = {
-      text,
-      contextInfo: {
-        mentionedJid: mentions,
-        isForwarded: true,
-        forwardingScore: 999,
-        externalAdReply: {
-          title: `${name}, Thanks for using ${botName}`,
-          body: botName,
-          thumbnail: fs.existsSync(banner) ? fs.readFileSync(banner) : null,
-          sourceUrl: '',
-          mediaType: 1,
-          renderLargerThumbnail: true
-        }
+    // ─── Envío estilo documento (Sylphiette) ───
+    try {
+      if (!fs.existsSync(banner)) {
+        return conn.sendMessage(m.chat, { text, mentions })
       }
+      
+      const img = fs.readFileSync(banner)
+      
+      let jpegThumbnail
+      if (fs.existsSync(thumbPath)) {
+        jpegThumbnail = await sharp(thumbPath).resize(400, 400).toBuffer()
+      } else {
+        jpegThumbnail = await sharp(banner).resize(400, 400).toBuffer()
+      }
+      
+      await conn.sendMessage(m.chat, {
+        document: img,
+        fileName: `${botName}`,
+        mimetype: 'image/png',
+        caption: text,
+        fileLength: 1900,
+        jpegThumbnail,
+        contextInfo: {
+          mentionedJid: mentions,
+          isForwarded: true,
+          forwardingScore: 999,
+          externalAdReply: {
+            title: '',
+            body: `あ ${botName}`,
+            thumbnail: img,
+            sourceUrl: '',
+            mediaType: 1,
+            renderLargerThumbnail: true
+          }
+        }
+      })
+    } catch (e) {
+      console.error('[MENU] Error enviando documento:', e)
+      await conn.sendMessage(m.chat, { text, mentions })
     }
-    
-    // Si no hay thumbnail válido, lo quitamos
-    if (!message.contextInfo.externalAdReply.thumbnail) {
-      delete message.contextInfo.externalAdReply.thumbnail
-    }
-    
-    await conn.sendMessage(m.chat, message)
     
   } catch (e) {
     console.error('[MENU] Error:', e)
-    await conn.sendMessage(m.chat, { text: '❎ Lo sentimos, el menú tiene un error\n\n' + e })
+    await conn.sendMessage(m.chat, { text: '❎ Lo sentimos, el menú tiene un error\n\n' + String(e) })
   }
 }
 
