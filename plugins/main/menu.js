@@ -2,31 +2,13 @@ import fs from 'fs'
 import { fileURLToPath } from 'url'
 import os from 'os'
 
-const bannerPath = fileURLToPath(new URL('../storage/img/menu.jpg', import.meta.url))
+const banner = fileURLToPath(new URL('../../storage/img/menu.jpg', import.meta.url))
 
 /* ──────────────────────────────────────────────
    TAGS
 ────────────────────────────────────────────── */
 const tags = {
-  main: 'Acerca de',
-  bebot: 'Sub - Bots',
-  econ: 'Level and Economy',
-  rg: 'Registro',
   sticker: 'Stickers',
-  img: 'Imagen',
-  prem: 'Premium',
-  group: 'Gestión de grupos',
-  nable: 'En/Disable opciones',
-  nime: 'Anime',
-  rnime: 'Anime React',
-  dl: 'Downloads',
-  tools: 'Tools',
-  fun: 'Fun / Random',
-  cmd: 'Database',
-  nsfw: 'NSFW +18',
-  ansfw: 'NSFW Anime',
-  owner: 'Developer',
-  advanced: 'Advanced'
 }
 
 /* ──────────────────────────────────────────────
@@ -162,9 +144,9 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const mentions = [m.sender]
     
     // ─── Envío simple: imagen + caption ───
-    if (fs.existsSync(bannerPath)) {
+    if (fs.existsSync(banner)) {
       await conn.sendMessage(m.chat, {
-        image: fs.readFileSync(bannerPath),
+        image: fs.readFileSync(banner),
         caption: text,
         mentions
       })
