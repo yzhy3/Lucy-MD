@@ -7,6 +7,7 @@ const banner = fileURLToPath(new URL('../../storage/img/menu.jpg', import.meta.u
 
 const tags = {
   sticker: 'Stickers',
+  dl: 'Descargas 🎧'
 }
 
 
