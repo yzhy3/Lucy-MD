@@ -28,4 +28,10 @@
   <p><strong>yzhy3</strong> — Creador 🌱</p>
 </div>
 
+<p align="center">
+  <a href="https://github.com/SEBASby10"><img src="https://github.com/SEBASby10" width="52" height="52" alt="SEBASby10" /></a>
+</p>
+
+
+
 <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=150&section=footer" width="100%"/>
