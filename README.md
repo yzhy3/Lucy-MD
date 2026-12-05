@@ -29,7 +29,7 @@
 </div>
 
 <p align="center">
-  <a href="https://github.com/SEBASby10"><img src="https://github.com/SEBASby10" width="52" height="52" alt="SEBASby10" /></a>
+  <a href="https://github.com/SEBASby10"><img src="https://github.com/SEBASby10.png" width="52" height="52" alt="SEBASby10" /></a>
 </p>
 
 
