@@ -7,3 +7,15 @@
 [![WhatsApp](https://img.shields.io/badge/GROUP-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://chat.whatsapp.com/KImDEkKixQRCGy4S6QBYxE?s=cl&p=i&iam=2)
 
 </div>
+
+
+---
+
+### Creador y Colaboradores
+
+<div align="center">
+  <a href="https://github.com/yzhy3">
+    <img src="https://github.com/yzhy3.png" width="110" height="110" alt="lzzin.xyz" />
+  </a>
+  <p><strong>Lzzin</strong> — Creador</p>
+</div>
