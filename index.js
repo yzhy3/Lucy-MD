@@ -26,7 +26,7 @@ import { antideleteEvent } from './lib/events/antidelete.js'
 // ==================== BANNER ====================
 const coloresBanner = ['#FCD116', '#2F6FDE', '#CE1126']
 const anchoConsola = process.stdout.columns || 80
-const { string: banner } = cfonts.render('Kyoto', {
+const { string: banner } = cfonts.render('Sylphiette', {
   font: anchoConsola >= 66 ? 'block' : 'chrome',
   align: 'center',
   gradient: coloresBanner,
