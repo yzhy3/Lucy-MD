@@ -1,7 +1,7 @@
 {
   "name": "Sylphiette",
   "version": "1.0.0",
-  "description": "Bot de WhatsApp Multi-Dispositivo - Sylphiette",
+  "description": "Bot de WhatsApp Multi-Dispositivo - Sylphiette ",
   "type": "module",
   "main": "index.js",
   "scripts": {
