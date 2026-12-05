@@ -31,7 +31,7 @@ const ownerName = () => [].concat(global.config?.owner)?.[0]?.name ?? 'Owner'
 
 let handler = async (m, { conn, usedPrefix, user, chat }) => {
   try {
-    m.react('🧝')
+    m.react('🍂')
     
     const p = usedPrefix
     const name = user?.name || m.pushName || await conn.getName(m.sender)
