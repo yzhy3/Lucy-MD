@@ -86,7 +86,7 @@ const ownerName = () => [].concat(global.config.owner)[0]?.name ?? 'Owner'
 
 
 let handler = async (m, { conn, usedPrefix, user, chat }) => {
- m.react('🍂')
+const p = usedPrefix
 
 const inicio = caja(null, [
 ` _¡Hola, @${m.sender.split('@')[0]}! soy *${global.config.bot.name}*._`,
