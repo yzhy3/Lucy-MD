@@ -15,7 +15,7 @@
 [![WhatsApp](https://img.shields.io/badge/GROUP-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://chat.whatsapp.com/KImDEkKixQRCGy4S6QBYxE?s=cl&p=i&iam=2)
 
 </div>
----
+
 ### 🌱 Descripción
 
 Sylphiette 🌱 es un bot multifunción para WhatsApp impulsado por la librería `Baileys`. Está diseñado para automatizar tareas, entretener y llevar la gestión de tus chats y grupos al siguiente nivel con herramientas rápidas y versátiles.
