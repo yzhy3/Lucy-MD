@@ -9,7 +9,6 @@ const tags = {
   main: 'INFOBOT ℹ️',
   dl: 'DESCARGAS 🚀',
   sticker: 'STICKER ❄️',
-  nbale: 'ENABLE/DISABLE 🕹️',
   eco: 'GAY EL QUE LO LEA 😂'
 }
 
