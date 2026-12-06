@@ -17,11 +17,15 @@ let handler = async (m, { conn, text }) => {
  •
  
 `
+
+const text = _text.trim()
+const mentions = [m.sender]
+
   conn.relayMessage(m.chat, {
     extendedTextMessage: {
       text: txt,
       contextInfo: {
-        mentionedJid: conn.parseMention(txt),
+        mentionedJid: metions(txt),
         groupMentions: [
         {
           groupSubject: await conn.getName(`120363146549758457@g.us`),
