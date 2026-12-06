@@ -45,6 +45,9 @@ let handler = async (m, { conn, args }) => {
 }
 
 handler.command = ['x', 'twitter', 'tw', 'xdl']
+handler.help = ['twitter']
+handler.tags = ['dl']
+handler.registered = true
 handler.diamonds = siHayTexto(precios.descarga)
 
 export default handler
