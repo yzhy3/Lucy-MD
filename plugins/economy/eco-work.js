@@ -42,6 +42,8 @@ let handler = async (m, { user }) => {
 }
 
 handler.command = ['work', 'trabajar']
+handler.help = ['trabajar']
+handler.tags = ['eco']
 handler.registered = true
 handler.exp = 0
 handler.cooldown = {

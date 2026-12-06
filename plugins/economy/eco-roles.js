@@ -9,6 +9,8 @@ let handler = async (m, { user }) => {
 }
 
 handler.command = ['roles', 'rangos']
+handler.help = ['rangos']
+handler.tags = ['eco']
 handler.exp = 0
 
 export default handler

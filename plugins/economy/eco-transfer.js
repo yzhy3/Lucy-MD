@@ -51,6 +51,8 @@ let handler = async (m, { user, args, usedPrefix, command }) => {
 }
 
 handler.command = ['trans', 'transferir', 'transfer', 'transfer1', 'trans1', 'transferir1']
+handler.help = ['transferir']
+handler.tags = ['eco']
 handler.group = true
 handler.registered = true
 handler.exp = 0

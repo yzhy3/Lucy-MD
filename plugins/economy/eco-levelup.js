@@ -10,6 +10,8 @@ let handler = async (m, { user }) => {
 }
 
 handler.command = ['levelup', 'subirnivel']
+handler.help = ['subirnivel']
+handler.tags = ['eco']
 handler.registered = true
 handler.exp = 0
 

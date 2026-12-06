@@ -35,6 +35,8 @@ let handler = async (m, { text }) => {
 }
 
 handler.command = ['level', 'lvl', 'nivel']
+handler.help = ['nivel']
+handler.tags = ['eco']
 handler.registered = true
 handler.exp = 0
 

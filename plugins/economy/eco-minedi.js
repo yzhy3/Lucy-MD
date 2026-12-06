@@ -12,6 +12,8 @@ let handler = async (m, { user }) => {
 }
 
 handler.command = ['mine3', 'minar3', 'minedi', 'diamantes']
+handler.help = ['diamantes']
+handler.tags = ['eco']
 handler.registered = true
 handler.exp = 0
 handler.cooldown = {

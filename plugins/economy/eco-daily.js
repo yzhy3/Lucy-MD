@@ -21,6 +21,8 @@ let handler = async (m, { conn, user }) => {
 }
 
 handler.command = ['daily', 'claim', 'diario', 'reclamar', 'recompensa']
+handler.help = ['reclamar']
+handler.tags = ['eco']
 handler.registered = true
 handler.exp = 0
 handler.cooldown = {

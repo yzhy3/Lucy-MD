@@ -60,6 +60,8 @@ let handler = async (m, { user }) => {
 }
 
 handler.command = ['rob', 'robar']
+handler.help = ['robar']
+handler.tags = ['eco']
 handler.registered = true
 handler.group = true
 handler.exp = 0

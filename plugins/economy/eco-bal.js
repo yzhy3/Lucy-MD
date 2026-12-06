@@ -21,6 +21,9 @@ let handler = async (m, { conn, text }) => {
 }
 
 handler.command = /^(bal|balance|wallet|dinero)$/i
+handler.help = ['dinero']
+handler.tags = ['eco']
 handler.registered = true
+
 
 export default handler

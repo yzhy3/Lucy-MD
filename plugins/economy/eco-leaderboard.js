@@ -23,5 +23,7 @@ let handler = async (m, { conn }) => {
 }
 
 handler.command = ['leaderboard', 'lb', 'ricos', 'ranking']
+handler.help = ['ricos']
+handler.tags = ['eco']
 
 export default handler

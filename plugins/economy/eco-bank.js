@@ -50,6 +50,8 @@ let handler = async (m, { conn, user, args, usedPrefix, command }) => {
 }
 
 handler.command = ['bank', 'banco', 'bankg', 'guardar', 'bankr', 'retirar']
+handler.help = ['banco']
+handler.tags = ['eco']
 handler.registered = true
 handler.exp = 0
 

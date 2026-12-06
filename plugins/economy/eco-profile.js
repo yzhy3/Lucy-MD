@@ -41,6 +41,8 @@ let handler = async (m, { conn, text }) => {
 }
 
 handler.command = /^(profile|perfil|me)$/i
+handler.help = ['perfil']
+handler.tags = ['eco']
 handler.registered = true
 
 export default handler

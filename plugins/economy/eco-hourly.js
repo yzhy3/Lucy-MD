@@ -23,6 +23,8 @@ let handler = async (m, { conn, user }) => {
 }
 
 handler.command = ['hourly', 'horario', 'hora']
+handler.help = ['hora']
+handler.tags = ['eco']
 handler.registered = true
 handler.exp = 0
 handler.cooldown = {

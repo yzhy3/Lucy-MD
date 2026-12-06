@@ -10,6 +10,7 @@ const tags = {
   dl: 'DESCARGAS 🚀',
   sticker: 'STICKER ❄️',
   bs: 'BUSCADORES 🔍',
+  eco: 'ECONOMIA 🌱'
 }
 
 
