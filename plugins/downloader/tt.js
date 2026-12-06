@@ -129,7 +129,7 @@ let handler = async (m, { conn, args }) => {
 }
 
 handler.command = ['tiktok', 'tt']
-handler.help = ['tt']
+handler.help = ['tiktok']
 handler.tags = ['dl']
 handler.descarga = true
 handler.registered = true

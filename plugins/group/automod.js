@@ -21,7 +21,6 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 }
 
 handler.command = ['automod', 'antinsfw', 'anti18']
-handler.tags = ['group']
 handler.admin = true
 handler.botAdmin = true
 handler.group = true
