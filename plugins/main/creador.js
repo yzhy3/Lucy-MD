@@ -1,3 +1,5 @@
+import fs from 'fs';
+
 let handler = async (m, { conn, text }) => {
   let txt = `
 \`\`\`Hello @${m.sender.split('@')[0]}! Below I will provide you with both the contact of my creator and the official groups of the bot.\`\`\` 🌱
@@ -47,7 +49,7 @@ let handler = async (m, { conn, text }) => {
         }
       }
     }
-  }, { quoted: fkontak });
+  }, { quoted: typeof fkontak !== 'undefined' ? fkontak : m });
 }
 
 handler.command = ['owner', 'creador', 'grupos', 'groups', 'creator'];
