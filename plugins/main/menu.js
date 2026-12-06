@@ -76,7 +76,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const before = `
 「 ${botName} ㊎ 」
 
-次 Hello @${m.sender.split('@')[0]}, ${ucapan()}
+🍄 ${ucapan()}, @${m.sender.split('@')[0]}
 
   乂 \`U  S  E  R\`
   
