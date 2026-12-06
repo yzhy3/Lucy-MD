@@ -6,10 +6,12 @@ const banner = fileURLToPath(new URL('../../storage/img/menu.jpg', import.meta.u
 
 
 const tags = {
-  main: 'Menu',
-  sticker: 'Stickers',
-  dl: 'Descargas 🎧',
-  eco: 'Economia'
+  main: 'ℹ️ INFOBOT',
+  dl: '🚀 DESCARGAS',
+  game: '👾 JUEGOS',
+  sticker: '🧧 STICKER',
+  nbale: '🕹 ENABLE/DISABLE',
+  eco: ''
 }
 
 
