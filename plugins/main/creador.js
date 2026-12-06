@@ -17,26 +17,23 @@ let handler = async (m, { conn, text }) => {
  • https://whatsapp.com/channel/0029Va6InNBFCCoM9xzKFG3G
 `
 
-  // IDs de los grupos
   const groupJid1 = '120363146549758457@g.us';
   const groupJid2 = '120363396011370236@g.us';
-
-  // Array con los JIDs que deben ser mencionados en el texto
-  const mentions = [m.sender, '50764866337@s.whatsapp.net'];
+  const mentionsArray = [m.sender, '50764866337@s.whatsapp.net'];
 
   await conn.relayMessage(m.chat, {
     extendedTextMessage: {
       text: txt,
       contextInfo: {
-        mentionedJid: mentions,
+        mentionedJid: mentionsArray,
         groupMentions: [
           {
-            groupSubject: await conn.getName(groupJid1),
+            groupSubject: 'Official Group 1',
             groupJid: groupJid1,
           },
           {
-            groupSubject: await conn.getName(groupJid2),
-            groupJid2: groupJid2,
+            groupSubject: 'Official Group 2',
+            groupJid: groupJid2,
           }
         ],
         externalAdReply: {
