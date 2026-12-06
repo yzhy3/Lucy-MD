@@ -1,4 +1,4 @@
-let handler = async (m, { conn, text, usedPrefix, command }) => {
+let handler = async (m, { conn, text }) => {
   let txt = `
 \`\`\`Hello @${m.sender.split('@')[0]}! Below I will provide you with both the contact of my creator and the official groups of the bot.\`\`\` 🌱
 
@@ -11,17 +11,17 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
  🌿 \`Official Group 2 :\`
  • @120363396011370236
  
-🌴 \`\`\`Remember to follow our channels to find out about updates to the bot, as well as general information and much message!\`\`\`
+🌴 \`\`\`Remember to follow our channels to find out about updates to the bot, as well as general information and much more!\`\`\`
 
  🌲 \`Official channel 1 :\`
  • https://whatsapp.com/channel/0029Va6InNBFCCoM9xzKFG3G
 `
 
-  // Define group JIDs
+  // IDs de los grupos
   const groupJid1 = '120363146549758457@g.us';
   const groupJid2 = '120363396011370236@g.us';
 
-  // Gather all mentioned users (sender + creator)
+  // Array con los JIDs que deben ser mencionados en el texto
   const mentions = [m.sender, '50764866337@s.whatsapp.net'];
 
   await conn.relayMessage(m.chat, {
@@ -36,12 +36,12 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
           },
           {
             groupSubject: await conn.getName(groupJid2),
-            groupJid: groupJid2,
+            groupJid2: groupJid2,
           }
         ],
         externalAdReply: {
           title: global.wm || 'Bot Menu',
-          body: 'Click here to follow our channel',
+          body: 'Canal Oficial',
           mediaType: 1,
           previewType: 0,
           renderLargerThumbnail: true,
@@ -50,7 +50,7 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
         }
       }
     }
-  }, { quoted: m }); // Fallback quoted message if fkontak is not defined
+  }, { quoted: fkontak });
 }
 
 handler.command = ['owner', 'creador', 'grupos', 'groups', 'creator'];
