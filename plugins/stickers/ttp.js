@@ -26,6 +26,6 @@ let handler = async (m, { conn, text, usedPrefix, command, user }) => {
 
 handler.command = /^(ttp|attp)$/i
 handler.help = ['ttp']
-habdler.tags = ['sticker']
+handler.tags = ['sticker']
 
 export default handler
