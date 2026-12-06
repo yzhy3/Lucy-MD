@@ -16,7 +16,7 @@ let handler = async (m, { conn, text }) => {
 🌴 \`\`\`Remember to follow our channels to find out about updates to the bot, as well as general information and much more!\`\`\`
 
  🌲 \`Official channel 1 :\`
- • https://whatsapp.com/channel/0029Va6InNBFCCoM9xzKFG3G 
+ • https://whatsapp.com/channel/0029Va6InNBFCCoM9xzKFG3G
 `
 
   const groupJid1 = '120363146549758457@g.us';
@@ -49,7 +49,7 @@ let handler = async (m, { conn, text }) => {
         }
       }
     }
-  }, { quoted: typeof fkontak !== 'undefined' ? fkontak : m });
+  }, { quoted: m });
 }
 
 handler.command = ['owner', 'creador', 'grupos', 'groups', 'creator'];
