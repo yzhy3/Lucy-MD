@@ -104,7 +104,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const header = `乂 \`%category\`\n`
     const body = `	◦  \`%cmd\` %isdiamond %isPremium\n`
     const footer = `\n`
-    const after = `\n${botName} | Powered By ${ownerName()}`
+    const after = `\n${botName} | P${ownerName()}`
     
     let _text = [
       before,
