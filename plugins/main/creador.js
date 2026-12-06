@@ -24,7 +24,7 @@ const mentions = [m.sender]
     extendedTextMessage: {
       text: txt,
       contextInfo: {
-        mentionedJid: metions(txt),
+        mentionedJid: mentions(txt),
         groupMentions: [
         {
           groupSubject: await conn.getName(`120363146549758457@g.us`),
