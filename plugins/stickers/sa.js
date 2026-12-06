@@ -67,6 +67,8 @@ handler.before = async (m, { conn }) => {
 }
 
 handler.command = ['stickeraudio', 'sa', 'as', 'stickersonido']
+habdler.help = ['stickeraudio']
+handler.tags = ['sticker']
 handler.registered = true
 handler.xp = 0
 
