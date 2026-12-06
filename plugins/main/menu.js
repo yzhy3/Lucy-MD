@@ -99,8 +99,8 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
 ≡ \`Bot status :\` ${mode}
 ≡ \`Database :\` ${rtotalreg} - ${totalreg}
 ≡ \`Version :\` ${version}`
-  
-
+    
+    
     
     const header = `乂 \`%category\`\n`
     const body = `	◦  \`%cmd\` %isdiamond %isPremium\n`
@@ -131,24 +131,31 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const text = _text.trim()
     const mentions = [m.sender]
     
-
+    const fkontak = {
+      key: { participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'Halo' },
+      message: {
+        contactMessage: {
+          vcard: `BEGIN:VCARD\nVERSION:3.0\nN:${botName};Bot;;;\nFN:${botName.replace(/[^a-zA-Z0-9]/g, '')}\nTEL;waid=${m.sender.split('@')[0]}:${m.sender.split('@')[0]}\nEND:VCARD`
+        }
+      }
+    };
+    
     if (fs.existsSync(banner)) {
       await conn.sendMessage(m.chat, {
         image: fs.readFileSync(banner),
         caption: text,
         mentions
-      })
+      }, { quoted: fkontak })
     } else {
-
       await conn.sendMessage(m.chat, {
         text,
         mentions
-      })
+      }, { quoted: fkontak })
     }
     
   } catch (e) {
     console.error('[MENU] Error:', e)
-    await conn.sendMessage(m.chat, { text: '❎ Lo sentimos, el menú tiene un error\n\n' + String(e) })
+    await conn.sendMessage(m.chat, { text: '❎ Lo sentimos, el menú tiene un error\n\n' + String(e) }, { quoted: m })
   }
 }
 
