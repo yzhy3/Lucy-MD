@@ -10,7 +10,7 @@ const tags = {
   dl: 'DESCARGAS 🚀',
   sticker: 'STICKER ❄️',
   nbale: 'ENABLE/DISABLE 🕹️',
-  eco: 'GAY EL QUE LO LEA'
+  eco: 'GAY EL QUE LO LEA 😂'
 }
 
 
