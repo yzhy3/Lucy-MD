@@ -8,8 +8,7 @@ const banner = fileURLToPath(new URL('../../storage/img/menu.jpg', import.meta.u
 const tags = {
   main: 'INFOBOT ℹ️',
   dl: 'DESCARGAS 🚀',
-  sticker: 'STICKER ❄️',
-  eco: 'GAY EL QUE LO LEA 😂'
+  sticker: 'STICKER ❄️'
 }
 
 
