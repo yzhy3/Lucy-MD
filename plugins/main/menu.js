@@ -76,7 +76,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const before = `
 「 ${botName} ㊎ 」
 
-次 Hello @${m.sender.split('@')[0]}, ${ucapan()}
+🍄 ${ucapan(). @${m.sender.split('@')[0]}! }
 
   乂 \`U  S  E  R\`
   
@@ -100,17 +100,6 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
 ≡ \`Database :\` ${rtotalreg} - ${totalreg}
 ≡ \`Version :\` ${version}
   
-\`🌱 ¿Some command has error? ¡Report it to the developer! 🦦\`
-  
-  乂 \`I N F O   C M D\`
-
-\`${totalfeatures}\` _Commands available for use_
-  
-  乂 \`I N F O   M E N U\`
- 
-≡ 🌄 \`Premium :\` 🪙
-≡ 🌳 \`Diamond :\` 💎
-`.trimStart()
     
     const header = `乂 \`%category\`\n`
     const body = `	◦  \`%cmd\` %isdiamond %isPremium\n`
