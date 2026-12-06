@@ -47,5 +47,8 @@ let handler = async (m, { conn, text }) => {
 }
 
 handler.command = ['image', 'gimage', 'imagen', 'img', 'foto', 'picture', 'pic']
+handler.help = ['imagen']
+handler.tags = ['bs']
+handler.registered = true
 
 export default handler

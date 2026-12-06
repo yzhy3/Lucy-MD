@@ -108,6 +108,9 @@ _*${i + 1}. ${v.name}*_
 }
 
 handler.command = /^(apk|aptoide)$/i
+handler.help = ['apk']
+handler.tags = ['bs']
+handler.registered = true
 
 handler.diamonds = (m, { text }) => text && esEleccion(text) && sessions.has(m.sender) ? precios.descarga : 0
 

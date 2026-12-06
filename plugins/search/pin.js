@@ -80,7 +80,9 @@ let handler = async (m, { conn, text, args, usedPrefix, command }) => {
 }
 
 handler.command = ['pinterest', 'pin', 'pins']
-
+handler.help = ['pinterest']
+handler.tags = ['bs']
+handler.registered = true
 handler.diamonds = (m, { text }) => text?.includes('https://') ? precios.descarga : 0
 
 export default handler

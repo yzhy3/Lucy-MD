@@ -155,5 +155,6 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
 handler.command = /^(menu|help|ayuda|comandos|menú|\?)$/i
 handler.help = ['menu']
 handler.tags = ['main']
+handler.registered = true
 
 export default handler
