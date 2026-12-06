@@ -76,7 +76,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const before = `
 「 ${botName} ㊎ 」
 
-乂 ${ucapan()}. @${m.sender.split('@')[0]}!
+次 Hello @${m.sender.split('@')[0]}, ${ucapan()}
 
   乂 \`U  S  E  R\`
   
@@ -100,11 +100,12 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
 ≡ \`Database :\` ${rtotalreg} - ${totalreg}
 ≡ \`Version :\` ${version}
   
+
     
     const header = `乂 \`%category\`\n`
     const body = `	◦  \`%cmd\` %isdiamond %isPremium\n`
     const footer = `\n`
-    const after = `\n${botName} | P${ownerName()}`
+    const after = `\n${botName} | Powered By ${ownerName()}`
     
     let _text = [
       before,
