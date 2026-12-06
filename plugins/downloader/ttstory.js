@@ -58,6 +58,9 @@ let handler = async (m, { conn, args, usedPrefix, command }) => {
 }
 
 handler.command = ['ttstory', 'tiktokstory', 'ttstories', 'tthistoria']
+handler.help = ['tiktokstory']
+handler.tags = ['dl']
+handler.registered = true
 handler.diamonds = siHayTexto(precios.descarga)
 
 export default handler
