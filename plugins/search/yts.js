@@ -84,7 +84,8 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 }
 
 handler.command = [...comandosAudio, ...comandosVideo]
-
+handler.help = ['ytsearch']
+handler.tags = ['bs']
 handler.diamonds = (m, { text, command }) => {
   const eleccion = leerEleccion(text)
   if (!eleccion || !sessions.has(m.sender)) return 0
