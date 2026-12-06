@@ -51,6 +51,9 @@ let handler = async (m, { conn, args }) => {
 }
 
 handler.command = ['mediafire', 'mf']
+handler.help = ['mf']
+handler.tags = ['dl']
+handler.registered = true
 handler.diamonds = siHayTexto(precios.descarga)
 
 export default handler

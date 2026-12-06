@@ -129,6 +129,9 @@ let handler = async (m, { conn, args }) => {
 }
 
 handler.command = ['tiktok', 'tt']
+handler.help = ['tt']
+handler.tags = ['dl']
 handler.descarga = true
+handler.registered = true
 handler.diamonds = siHayTexto(precios.descarga)
 export default handler
