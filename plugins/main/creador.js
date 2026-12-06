@@ -18,7 +18,6 @@ let handler = async (m, { conn, text }) => {
  
 `
 
-const text = _text.trim()
 const mentions = [m.sender]
 
   conn.relayMessage(m.chat, {
