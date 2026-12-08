@@ -1,50 +1,70 @@
 
+import { normalizeJid } from '../../lib/helpers/jid.js'
+
 let handler = async (m, { conn }) => {
   try {
     const grupos = await conn.groupFetchAllParticipating()
     const users = global.db.data.users || {}
 
     const lista = Object.values(grupos)
-      .filter(g => g.id && Array.isArray(g.participants))
       .map(g => {
-        const registrados = g.participants.filter(p => {
-          const jid = conn.decodeJid(p.id || p.jid || '')
-          return users[jid]?.registered === true
+        const participantes = g.participants || []
+
+        const registrados = participantes.filter(p => {
+          const posiblesJid = [
+            p.phoneNumber,
+            p.jid,
+            p.id
+          ]
+            .map(normalizeJid)
+            .filter(Boolean)
+
+          return posiblesJid.some(jid =>
+            users[jid]?.registered === true
+          )
         })
 
         return {
           nombre: g.subject || 'Grupo sin nombre',
-          total: g.participants.length,
+          miembros: participantes.length,
           registrados: registrados.length
         }
       })
       .sort((a, b) => b.registrados - a.registrados)
 
-    const totalGrupos = lista.length
-    const totalRegistrados = lista.reduce(
-      (sum, g) => sum + g.registrados, 0
-    )
+    if (!lista.length)
+      return m.reply('❌ No se encontraron grupos.')
 
     let texto = `╭━━━〔 🌱 SYLPHIETTE 〕━━━╮\n`
     texto += `┃ 📊 REGISTROS POR GRUPO\n`
     texto += `┣━━━━━━━━━━━━━━━━━━\n`
 
+    let totalRegistros = 0
+    let totalMiembros = 0
+
     lista.forEach((g, i) => {
+      totalRegistros += g.registrados
+      totalMiembros += g.miembros
+
       texto += `┃\n`
       texto += `┃ ${i + 1}. ${g.nombre}\n`
-      texto += `┃ 👥 Miembros: ${g.total}\n`
+      texto += `┃ 👥 Miembros: ${g.miembros}\n`
       texto += `┃ ✅ Registrados: ${g.registrados}\n`
     })
 
     texto += `┃\n┣━━━━━━━━━━━━━━━━━━\n`
-    texto += `┃ 🏘️ Grupos: ${totalGrupos}\n`
-    texto += `┃ 📝 Registros: ${totalRegistrados}\n`
+    texto += `┃ 🏘️ Total grupos: ${lista.length}\n`
+    texto += `┃ 👥 Total miembros: ${totalMiembros}\n`
+    texto += `┃ ✅ Total registros: ${totalRegistros}\n`
     texto += `╰━━━━━━━━━━━━━━━━━━╯`
 
     await m.reply(texto)
+
   } catch (e) {
-    console.error(e)
-    await m.reply('❌ No se pudieron obtener los registros de los grupos.')
+    console.error('[REGGRUPOS]', e)
+    await m.reply(
+      `❌ Error consultando los grupos:\n${e.message}`
+    )
   }
 }
 
