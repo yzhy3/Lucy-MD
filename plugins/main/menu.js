@@ -92,6 +92,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
   
 ≡ \`Bot Name :\` ${botName}
 ≡ \`Platform :\` ${platform}
+≡ \`Host :\` BoxMine 🌱
 ≡ \`Type :\` NodeJs
 ≡ \`Creator :\` ${ownerName()}
 ≡ \`Baileys :\` Multi - Device
