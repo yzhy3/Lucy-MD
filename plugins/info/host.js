@@ -23,13 +23,11 @@ let handler = async (m, { usedPrefix }) => {
     `• *Uptime:* ${formatUptime(os.uptime())}`,
     ``,
     `*Enlaces oficiales:*`,
-    `• *Registro / Referido:* https://dash.boxmineworld.com/register?ref=ineXjLn1`,
-    `• *Web:* https://boxmineworld.com`,
+    `• *Registrate* https://dash.boxmineworld.com/register?ref=ineXjLn1`,
     `• *Discord:* https://discord.com/invite/boxmine-world-host-bot-651776838976143392`,
     `• *Instagram:* https://www.instagram.com/boxmineworld`,
     ``,
-    `_Gracias a BoxMine por patrocinar el alojamiento del bot._`,
-    `_Usa ${usedPrefix}brat <texto> para crear tu sticker._`
+    `_Gracias a BoxMine por patrocinar el alojamiento del bot._`
   ].join('\n')
   
   await m.reply(info)
