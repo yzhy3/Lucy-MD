@@ -1,6 +1,6 @@
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=150&section=header&text=Lucy%20&FontSize=30&fontColor=FFFFFF&animation=fadeIn" width="100%"/> 
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=150&section=header&text=Lucy-MD%20&FontSize=30&fontColor=FFFFFF&animation=fadeIn" width="100%"/> 
 <p align="center">
-<img src="https://files.catbox.moe/tnmx1f.jpg" />
+<img src="https://files.catbox.moe/hqwarl.jpeg" />
 <p/>
 
 <p align="center"
