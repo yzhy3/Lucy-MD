@@ -1,7 +1,7 @@
 {
-  "name": "Sylphiette",
+  "name": "Lucy",
   "version": "1.0.0",
-  "description": "Bot de WhatsApp Multi-Dispositivo - Sylphiette ",
+  "description": "Bot de WhatsApp Multi-Dispositivo",
   "type": "module",
   "main": "index.js",
   "scripts": {
@@ -15,7 +15,7 @@
   "keywords": [
     "whatsapp-bot",
     "baileys",
-    "sylphiette"
+    "lucy"
   ],
   "author": "yzhy3",
   "license": "ISC",

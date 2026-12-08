@@ -1,10 +1,10 @@
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=150&section=header&text=Sylphiette%20&FontSize=30&fontColor=FFFFFF&animation=fadeIn" width="100%"/> 
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=150&section=header&text=Lucy%20&FontSize=30&fontColor=FFFFFF&animation=fadeIn" width="100%"/> 
 <p align="center">
 <img src="https://files.catbox.moe/tnmx1f.jpg" />
 <p/>
 
 <p align="center"
-<a href="https://github.com/yzhy3"><img title="Author" src="https://img.shields.io/badge/Sylphiette-black?style=for-the-badge&logo=whatsApp"></a>
+<a href="https://github.com/yzhy3"><img title="Author" src="https://img.shields.io/badge/Lucy-black?style=for-the-badge&logo=whatsApp"></a>
 <p/>
 
 
@@ -18,7 +18,7 @@
 
 ### 🌱 Descripción!
 
-Sylphiette es un bot multifunción para WhatsApp impulsado por la librería `Baileys`. Está diseñado para automatizar tareas, entretener y llevar la gestión de tus chats y grupos al siguiente nivel con herramientas rápidas y versátiles.
+Lucy-MD es un bot multifunción para WhatsApp impulsado por la librería `Baileys`. Está diseñado para automatizar tareas, entretener y llevar la gestión de tus chats y grupos al siguiente nivel con herramientas rápidas y versátiles.
 
 ---
 

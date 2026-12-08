@@ -45,7 +45,7 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
     const totalreg = Object.keys(global.db?.data?.users || {}).length
     const rtotalreg = Object.values(global.db?.data?.users || {}).filter(u => u.registered).length
     const mode = global.opts?.self ? 'Private' : 'Public'
-    const botName = global.config?.bot?.name || global.wm || 'Sylphiette'
+    const botName = global.config?.bot?.name || global.wm || 'Lucy'
     const version = global.config?.bot?.version || '1.0.0'
     
     
