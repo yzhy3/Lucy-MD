@@ -29,6 +29,9 @@ Lucy-MD es un bot multifunción para WhatsApp impulsado por la librería `Bailey
 <details>
   <summary><b>:paperclip: Enlaces Importantes</b></summary>
 
+
+- ** Registrate:**
+[https://dash.boxmineworld.com/register?ref=ineXjLn1](https://dash.boxmineworld.com/register?ref=ineXjLn1)
 - **Sitio Web:** [https://boxmineworld.com](https://boxmineworld.com)  
 - **Área de Clientes:** [https://dash.boxmineworld.com](https://dash.boxmineworld.com)  
 - **Panel de Control:** [https://panel.boxmineworld.com](https://panel.boxmineworld.com)  
