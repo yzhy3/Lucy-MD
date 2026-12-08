@@ -1,6 +1,6 @@
 import fetch from 'node-fetch';
 
-const GIPHY_API_KEY = 'TU_API_KEY_AQUI';
+const GIPHY_API_KEY = 'Esc1VSRVekrjDD1XuethD8SOWdPOh0v4';
 
 const handler = async (m, { conn, text, usedPrefix, command }) => {
   const _tr = await global.loadTranslation(global.getIdioma?.(m) || 'es');
