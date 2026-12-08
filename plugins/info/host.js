@@ -47,7 +47,7 @@ let handler = async (m, { conn, usedPrefix }) => {
 
 handler.command = /^(host|boxmine|boxmineworld|infohost|patrocinador)$/i
 handler.help = ['host']
-handler.tags = ['info']
+handler.tags = ['host']
 handler.registered = true
 
 export default handler
