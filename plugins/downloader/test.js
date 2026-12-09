@@ -2,7 +2,7 @@ import yts from 'yt-search'
 import { precios, mensajeSinDiamantes } from '../../lib/economia.js'
 
 const api = 'https://celestapi.qzz.io'
-const key = 'TU_API_KEY'
+const key = '7nonnly'
 
 const comandosAudio = ['play', 'ytmp3', 'yt']
 const comandosVideo = ['play2', 'ytmp4', 'yt2']
@@ -43,7 +43,7 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
 
     // 2. Consultar /api/downloader con api y key
     const formato = isAudio ? 'mp3' : '360'
-    const dlEndpoint = `${api}/api/downloader?url=${encodeURIComponent(videoUrl)}&format=${formato}&key=${encodeURIComponent(key)}`
+    const dlEndpoint = `${api}/api/download/ytaudio?url=${encodeURIComponent(videoUrl)}&key=${encodeURIComponent(key)}`
 
     const resDl = await fetch(dlEndpoint).then(r => r.json())
     const payload = resDl?.result || resDl?.data || {}
