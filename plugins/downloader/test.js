@@ -2,7 +2,7 @@ import yts from 'yt-search'
 import { precios, mensajeSinDiamantes } from '../../lib/economia.js'
 
 const api = 'https://celestapi.qzz.io'
-const key = '7nonnly'
+const key = 'KYO-oFKYxF7H-XhO3IDxH'
 
 const comandosAudio = ['play', 'ytmp3', 'yt']
 const comandosVideo = ['play2', 'ytmp4', 'yt2']
