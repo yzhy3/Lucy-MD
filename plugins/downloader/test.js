@@ -43,7 +43,7 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
 
     // 2. Consultar a la api 
     
-    const dlEndpoint = `${api}/api/download/ytaudio?url=${encodeURIComponent(videoUrl)}&key=${encodeURIComponent(key)}`
+    const dlEndpoint = `${api}/api/download/ytaudio?url=${encodeURIComponent(videoUrl)}&apiKey=${encodeURIComponent(key)}`
 
     const resDl = await fetch(dlEndpoint).then(r => r.json())
     const payload = resDl?.result || resDl?.data || {}
