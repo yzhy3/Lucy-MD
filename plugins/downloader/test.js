@@ -41,8 +41,8 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
 
     const videoUrl = video.url || args[0]
 
-    // 2. Consultar /api/downloader con api y key
-    const formato = isAudio ? 'mp3' : '360'
+    // 2. Consultar a la api 
+    
     const dlEndpoint = `${api}/api/download/ytaudio?url=${encodeURIComponent(videoUrl)}&key=${encodeURIComponent(key)}`
 
     const resDl = await fetch(dlEndpoint).then(r => r.json())
