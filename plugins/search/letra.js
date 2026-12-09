@@ -28,5 +28,8 @@ let handler = async (m, { text, usedPrefix, command }) => {
 }
 
 handler.command = ['letra', 'lyrics']
+handler.help = ['letra <cancion>']
+handler.tags = ['bs']
+handler.registered = true
 
 export default handler
