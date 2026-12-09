@@ -1,3 +1,4 @@
+import fs from 'fs'
 import os from 'os'
 
 const HOST_IMAGE_URL = 'https://boxmineworld.com/images/Logo.png'
@@ -9,11 +10,40 @@ const formatUptime = (seconds) => {
   return `${hrs}h ${mins}m ${secs}s`
 }
 
-let handler = async (m, { conn, usedPrefix }) => {
-  const totalMemMB = (os.totalmem() / 1024 / 1024).toFixed(0)
-  const freeMemMB = (os.freemem() / 1024 / 1024).toFixed(0)
-  const usedMemMB = totalMemMB - freeMemMB
+const getContainerMemoryLimitBytes = () => {
+  const paths = [
+    '/sys/fs/cgroup/memory.max',
+    '/sys/fs/cgroup/memory/memory.limit_in_bytes'
+  ]
+
+  for (const p of paths) {
+    try {
+      if (!fs.existsSync(p)) continue
+      const raw = fs.readFileSync(p, 'utf8').trim()
+      if (!raw || raw === 'max') continue
+      const val = Number(raw)
+      // En cgroups v1 a veces reporta un número gigante cuando no hay límite real
+      if (Number.isFinite(val) && val > 0 && val < os.totalmem() * 0.99) {
+        return val
+      }
+    } catch {}
+  }
+
+  return null
+}
+
+let handler = async (m, { conn }) => {
+  const rssBytes = process.memoryUsage().rss
+  const limitBytes = getContainerMemoryLimitBytes()
+
+  const usedMemMB = Math.round(rssBytes / 1024 / 1024)
+  const totalMemMB = limitBytes
+    ? Math.round(limitBytes / 1024 / 1024)
+    : Math.round(os.totalmem() / 1024 / 1024)
+
+  const memLabel = limitBytes ? `${usedMemMB} MB / ${totalMemMB} MB` : `${usedMemMB} MB (RSS)`
   const cpuModel = os.cpus()?.[0]?.model || 'CPU del servidor'
+  const botUptime = formatUptime(process.uptime())
 
   const caption = [
     `*HOST BOXMINEWORLD*`,
@@ -21,8 +51,8 @@ let handler = async (m, { conn, usedPrefix }) => {
     `• *Host:* BoxMine`,
     `• *Sistema:* ${os.platform()} (${os.arch()})`,
     `• *CPU:* ${cpuModel}`,
-    `• *RAM:* ${usedMemMB} MB / ${totalMemMB} MB`,
-    `• *Uptime:* ${formatUptime(os.uptime())}`,
+    `• *RAM:* ${memLabel}`,
+    `• *Uptime:* ${botUptime}`,
     ``,
     `*Enlaces importantes:*`,
     `• *Registro:* https://dash.boxmineworld.com/register?ref=ineXjLn1`,
