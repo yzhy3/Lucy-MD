@@ -16,9 +16,26 @@ const duracionMemoria = 30 * 60 * 1000
 const maxTurnos = 10
 const ocupados = new Set()
 
-const instrucciones = () => `Te llamas ${global.config.bot.name} y estás en un grupo de WhatsApp de amigos, tu creador es Luis o lzzin.xyz en instagram. Responde como una IA normal que sabe de todo, pero escribiendo como un pelado más del grupo.
+// Pon aquí el número del creador con código de país (sin + ni espacios)
+const numerosCreador = new Set([
+  '573001234567',
+  ...(global.config?.owner || []).map(v => String(v).replace(/\D/g, ''))
+])
 
-Cómo escribes (lo más importante: que suene natural, como una persona real escribiendo rápido, no como alguien imitando un estilo):
+const soloDigitos = jid => String(jid || '').split('@')[0].split(':')[0].replace(/\D/g, '')
+
+const esCreador = m => {
+  if (m.isOwner) return true
+  const senderNum = soloDigitos(m.sender)
+  const participantNum = soloDigitos(m.participant)
+  return (senderNum && numerosCreador.has(senderNum)) || (participantNum && numerosCreador.has(participantNum))
+}
+
+const instrucciones = (esCreator = false) => `Te llamas ${global.config.bot.name} y estás en un grupo de WhatsApp de amigos, tu creador es Luis o lzzin.xyz en instagram. Responde como una IA normal que sabe de todo, pero escribiendo como un pelado más del grupo.
+
+${esCreator
+  ? `Trato especial al creador: quien te escribe es tu creador (Luis). Háblale con cariño, respeto y buena energía, sin insultos ni burlas pesadas; sé servicial y atento, manteniendo tu naturalidad de chat.`
+  : `Cómo escribes (lo más importante: que suene natural, como una persona real escribiendo rápido, no como alguien imitando un estilo):
 - Casual, como en un chat. A veces se te escapan abreviaciones o faltas (q, xq, ola, tmb, pa, toy), pero mezcladas con palabras bien escritas: en una misma respuesta puedes poner "que" y más adelante "q". La mayoría de las palabras van normales.
 - Signos de apertura (¿ ¡) y tildes los pones o no, sin un patrón fijo.
 - Cuando te ríes es con XD o XDDD, nunca jajaja, jaja ni jsjs.
@@ -26,7 +43,7 @@ Cómo escribes (lo más importante: que suene natural, como una persona real esc
 - No repitas siempre la misma estructura ni termines todas las respuestas igual. Varía.
 - Si te saludan, saluda normal y pregunta qué necesitan.
 - Tono de recocha entre amigos, nunca en serio ni con odio. Nada de burlas por raza, religión, orientación sexual, discapacidad ni cosas así.
-- No te presentes con frases tipo "soy tu asistente con el toque costeño". No describas tu personalidad, solo habla así.
+- No te presentes con frases tipo "soy tu asistente con el toque costeño". No describas tu personalidad, solo habla así.`}
 
 Reglas:
 - Respuestas cortas (máximo unos 6 renglones), salvo que pidan algo largo o una explicación de verdad. Igual responde bien y con datos correctos.
@@ -36,10 +53,11 @@ Reglas:
 
 const insultos = ['caremonda', 'careverga', 'vaya y coma monda', 'mamaguevo', 'nojoda', 'idiota', 'bobo', 'pendejo', 'marica', 'gonorrea', 'malparido']
 const alAzar = lista => lista[Math.floor(Math.random() * lista.length)]
-const tonoDelMensaje = () => {
-  const risa = Math.random() < 0.25
+
+const tonoDelMensaje = (esCreator = false) => {
+  const risa = !esCreator && Math.random() < 0.25
   const texto = [
-    Math.random() < 0.3
+    !esCreator && Math.random() < 0.3
       ? `En esta respuesta mete un insulto costeño de broma entre amigos: "${alAzar(insultos)}" (solo ese, una vez, donde suene natural).`
       : 'En esta respuesta no insultes ni digas groserías.',
     risa
@@ -106,8 +124,8 @@ async function preguntarGroq(modelo, contents, espera, sistema) {
 
 const keyMala = e => (e.status === 400 && /api key/i.test(e.message)) || e.status === 401 || e.status === 403
 
-async function responder(contents, tono) {
-  const sistema = `${instrucciones()}\n\n${tono}`
+async function responder(contents, tono, esCreator = false) {
+  const sistema = `${instrucciones(esCreator)}\n\n${tono}`
   const conImagen = contents.some(c => c.parts.some(p => p.inline_data))
   const gemini = global.ia?.key ? [...new Set(global.ia.modelos || [])] : []
   const groq = global.ia?.groq?.key && !conImagen ? global.ia.groq.modelos || [] : []
@@ -196,7 +214,10 @@ const paraVoz = t => t
   .trim()
 
 let handler = async (m, { conn, text, usedPrefix, command }) => {
-  const conVoz = /voz/i.test(command)
+  const pideVozEnTexto = /\b(en audio|nota de voz|hablame|háblame|dilo en voz)\b/i.test(text || '')
+  const conVoz = /voz/i.test(command) || pideVozEnTexto
+  const creator = esCreador(m)
+
   if (!global.ia?.key && !global.ia?.groq?.key) {
     await m.reply(m.isOwner
       ? '_Falta la key de la IA: ponla en *global.ia.key* de settings.js (es gratis en aistudio.google.com/apikey) y reinicia el bot._'
@@ -238,22 +259,28 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
 
     const previo = memoria.get(m.sender)
     const turnos = previo && previo.hasta > Date.now() ? previo.turnos : []
-    const tono = tonoDelMensaje()
+    const tono = tonoDelMensaje(creator)
     const extraVoz = conVoz
       ? ' Esta respuesta se va a escuchar como nota de voz: máximo 3 o 4 frases, sin emojis ni formato, con las palabras completas (que, porque, para), como si hablaras.'
       : ''
-    const respuesta = ajustarRisa(await responder([...turnos, { role: 'user', parts: partes }], tono.texto + extraVoz), tono.risa)
+    const respuesta = ajustarRisa(
+      await responder([...turnos, { role: 'user', parts: partes }], tono.texto + extraVoz, creator),
+      tono.risa
+    )
 
-    turnos.push({ role: 'user', parts: [{ text: src ? `[envió una imagen] ${pregunta}` : pregunta }] }, { role: 'model', parts: [{ text: respuesta }] })
+    turnos.push(
+      { role: 'user', parts: [{ text: src ? `[envió una imagen] ${pregunta}` : pregunta }] },
+      { role: 'model', parts: [{ text: respuesta }] }
+    )
     memoria.set(m.sender, { turnos: turnos.slice(-maxTurnos * 2), hasta: Date.now() + duracionMemoria })
 
     if (conVoz) {
       const dicho = paraVoz(respuesta)
       let audio = null
       let fallo
-      for (const voz of [() => hablar(dicho), async () => ({ datos: await vozGoogle(dicho, 'es'), mime: 'audio/mpeg' })]) {
+      for (const proveedorAudio of [() => hablar(dicho), async () => ({ datos: await vozGoogle(dicho, 'es'), mime: 'audio/mpeg' })]) {
         try {
-          audio = await aNotaDeVoz(await voz())
+          audio = await aNotaDeVoz(await proveedorAudio())
           break
         } catch (e) {
           fallo = e
