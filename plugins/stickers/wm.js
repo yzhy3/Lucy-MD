@@ -16,5 +16,8 @@ let handler = async (m, { conn, text, user }) => {
 }
 
 handler.command = ['wm', 'take', 'robarsticker']
+handler.help = ['robarsticker']
+handler.tags = ['sticker']
+handler.registered = true
 
 export default handler
