@@ -12,7 +12,6 @@ global.dev = 'lzzin.xyz'
 
 global.prefixes = ['.', '!', '#', '/', '?', '*']
 
-
 global.sessionName = './auth'
 
 
@@ -23,7 +22,7 @@ global.mess = {
   private: '_¡Este comando solo puede ser utilizado en chats privados!_',
   admin: '_¡Este comando solo puede ser utilizado por administradores!_',
   botAdmin: '_¡Debo ser administrador para poder ejecutar este comando!_',
-  registered: '_¡Debes estar registrado para utilizar este comando!, registrate .reg_',
+  registered: '_¡Debes estar registrado para utilizar este comando!, registrate usando .reg nombre edad_',
   nsfw: '_¡El contenido nsfw está desactivado en este grupo!_',
   adult: '_¡Este contenido es solo para mayores de 18 años!_',
   antiprivate: '_¡Este bot no responde por privado!_'
