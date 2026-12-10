@@ -59,6 +59,6 @@ async function handler(msg, { sock, args, api }) {
   }
 }
 
-handler.command = ['ia', 'ai', 'gemini', 'chatgpt', 'gpt']
+handler.command = ['ia', 'ai', 'gemini', 'chatgpt', 'gpt', 'test']
 
 export default handler
