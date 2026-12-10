@@ -11,7 +11,12 @@ const run = promisify(execFile)
 // Configura la URL base de tu API y tu apiKey (por defecto '7nonnly' o desde global.ia)
 const kyokoBaseUrl = (global.ia?.endpoint || 'https://celestapi.qzz.io/api/ai/gemini').replace(/\/+$/, '')
 const kyokoApiKey = global.ia?.apiKey || '7nonnly'
-const modeloPorDefecto = global.ia?.model || 'gemini-3.5-flash-lite'
+const modelosRespaldo = [
+  global.ia?.model || 'gemini-3.1-flash-lite',
+  'gemini-3.5-flash-lite',
+  'gemini-4-hydrogen',
+  'gemini-3.8-flash'
+]
 
 const maxImagen = 8 * 1024 * 1024
 const memoria = new Map()
@@ -98,7 +103,7 @@ function formatearHistorial(turnos = []) {
   return lineas.length ? `\n\nHistorial reciente:\n${lineas.join('\n')}` : ''
 }
 
-async function preguntarKyokoAPI(pregunta, historial, sistema, espera = 25_000, modelo = modeloPorDefecto) {
+async function consultarUnModelo(pregunta, historial, sistema, espera, modelo) {
   const textoConContexto = historial ? `${historial}\nUsuario: ${pregunta}` : pregunta
   const params = new URLSearchParams({
     apiKey: kyokoApiKey,
@@ -134,7 +139,22 @@ async function preguntarKyokoAPI(pregunta, historial, sistema, espera = 25_000, 
 async function responder(pregunta, turnos, tono, esCreator = false) {
   const sistema = `${instrucciones(esCreator)}\n\n${tono}`
   const historial = formatearHistorial(turnos)
-  return await preguntarKyokoAPI(pregunta, historial, sistema, 25_000, modeloPorDefecto)
+  const candidatos = [...new Set(modelosRespaldo.filter(Boolean))]
+
+  let ultimoError = new Error('no hay modelos disponibles')
+  for (const modelo of candidatos) {
+    try {
+      return await consultarUnModelo(pregunta, historial, sistema, 25_000, modelo)
+    } catch (e) {
+      ultimoError = e
+      const saturado = e.status === 429 || e.status === 503 || /high demand|overloaded|quota|resource_exhausted/i.test(e.message)
+      if (!saturado) {
+        throw e
+      }
+      console.warn(`⚠️ ia: modelo ${modelo} saturado (${e.message}), probando siguiente...`)
+    }
+  }
+  throw ultimoError
 }
 
 async function aNotaDeVoz({ datos, mime }) {
