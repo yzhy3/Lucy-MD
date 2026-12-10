@@ -11,7 +11,7 @@ const run = promisify(execFile)
 // Configura la URL base de tu API y tu apiKey (por defecto '7nonnly' o desde global.ia)
 const kyokoBaseUrl = (global.ia?.endpoint || 'http://celestapi.qzz.io/api/ai/gemini').replace(/\/+$/, '')
 const kyokoApiKey = global.ia?.apiKey || '7nonnly'
-const modeloPorDefecto = global.ia?.model || 'gemini-flash-latest'
+const modeloPorDefecto = global.ia?.model || 'gemini-3.5-flash-lite'
 
 const maxImagen = 8 * 1024 * 1024
 const memoria = new Map()
