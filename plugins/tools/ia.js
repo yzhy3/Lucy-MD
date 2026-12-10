@@ -20,8 +20,8 @@ const modelosRespaldo = [
 
 const maxImagen = 8 * 1024 * 1024
 const memoria = new Map()
-const duracionMemoria = 30 * 60 * 1000
-const maxTurnos = 10
+const duracionMemoria = 15 * 60 * 1000
+const maxTurnos = 4
 const ocupados = new Set()
 
 const numerosCreador = new Set([
@@ -144,14 +144,14 @@ async function responder(pregunta, turnos, tono, esCreator = false) {
   let ultimoError = new Error('no hay modelos disponibles')
   for (const modelo of candidatos) {
     try {
-      return await consultarUnModelo(pregunta, historial, sistema, 25_000, modelo)
+      return await consultarUnModelo(pregunta, historial, sistema, 35_000, modelo)
     } catch (e) {
       ultimoError = e
-      const saturado = e.status === 429 || e.status === 503 || /high demand|overloaded|quota|resource_exhausted/i.test(e.message)
-      if (!saturado) {
+      const reintentable = e.status === 429 || e.status === 503 || e.name === 'TimeoutError' || /high demand|overloaded|quota|resource_exhausted|timeout/i.test(e.message)
+      if (!reintentable) {
         throw e
       }
-      console.warn(`⚠️ ia: modelo ${modelo} saturado (${e.message}), probando siguiente...`)
+      console.warn(`⚠️ ia: modelo ${modelo} falló (${e.message}), probando siguiente...`)
     }
   }
   throw ultimoError
