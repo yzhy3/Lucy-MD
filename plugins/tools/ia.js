@@ -9,7 +9,7 @@ import { vozGoogle } from '../../lib/helpers/vozGoogle.js'
 const run = promisify(execFile)
 
 // Configura la URL base de tu API y tu apiKey (por defecto '7nonnly' o desde global.ia)
-const kyokoBaseUrl = (global.ia?.endpoint || 'http://celestapi.qzz.io/api/ai/gemini').replace(/\/+$/, '')
+const kyokoBaseUrl = (global.ia?.endpoint || 'https://celestapi.qzz.io/api/ai/gemini').replace(/\/+$/, '')
 const kyokoApiKey = global.ia?.apiKey || '7nonnly'
 const modeloPorDefecto = global.ia?.model || 'gemini-3.5-flash-lite'
 
@@ -110,6 +110,10 @@ async function preguntarKyokoAPI(pregunta, historial, sistema, espera = 25_000, 
   const url = `${kyokoBaseUrl}?${params.toString()}`
   const res = await fetch(url, {
     method: 'GET',
+    headers: {
+      'Accept': 'application/json',
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+    },
     signal: AbortSignal.timeout(espera)
   })
 
