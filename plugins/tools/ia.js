@@ -24,7 +24,7 @@ async function handler(msg, { sock, args, api }) {
   const promt = `Tu nombre es ${botname} y parece haber sido creada por 7Noonly. Tu versión actual es 1.0, Tú usas el idioma Español. Llamarás a las personas por su nombre ${username}, te gusta ser divertida, y te encanta aprender. Lo más importante es que debes ser amigable con la persona con la que estás hablando. ${username}`
   
 
-  const api = `${global.api.lucy.url}/api/ai/gemini?apiKey=${encodeURIComponent(global.api.lucy.key)}&text=${encodeURIComponent(text)}&promtSystem=${encodeURIComponent(promt}`
+  const api = `${global.api.lucy.url}/api/ai/gemini?apiKey=${encodeURIComponent(global.api.lucy.key)}&text=${encodeURIComponent(text)}&promtSystem=${encodeURIComponent(promt)}`
 
   try {
     const sentMsg = await sock.sendMessage(
