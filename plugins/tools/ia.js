@@ -16,6 +16,12 @@ async function handler(msg, { sock, args, api }) {
       { quoted: msg },
     )
   }
+  
+  const botname
+  
+  const username
+  
+  const promt = ``
 
   const api = `${global.api.lucy.url}/api/ai/gemini?apiKey=${encodeURIComponent(global.api.lucy.key)}&text=${encodeURIComponent(text)}`
 
