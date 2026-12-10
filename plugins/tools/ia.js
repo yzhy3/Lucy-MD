@@ -7,16 +7,18 @@ import { promisify } from 'util'
 import { vozGoogle } from '../../lib/helpers/vozGoogle.js'
 
 const run = promisify(execFile)
-const api = 'https://generativelanguage.googleapis.com/v1beta/models'
-const modelosVoz = ['gemini-2.5-flash-preview-tts', 'gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts']
-const voz = 'Puck'
+
+// Configura la URL base de tu API y tu apiKey (por defecto '7nonnly' o desde global.ia)
+const kyokoBaseUrl = (global.ia?.endpoint || 'http://celestapi.qzz.io/api/ai/gemini').replace(/\/+$/, '')
+const kyokoApiKey = global.ia?.apiKey || '7nonnly'
+const modeloPorDefecto = global.ia?.model || 'gemini-flash-latest'
+
 const maxImagen = 8 * 1024 * 1024
 const memoria = new Map()
 const duracionMemoria = 30 * 60 * 1000
 const maxTurnos = 10
 const ocupados = new Set()
 
-// Pon aquí el número del creador con código de país (sin + ni espacios)
 const numerosCreador = new Set([
   '573001234567',
   ...(global.config?.owner || []).map(v => String(v).replace(/\D/g, ''))
@@ -86,104 +88,49 @@ const ajustarRisa = (t, risa) => risa
   : t.replace(risaRegex, '').replace(/\s*:v\b/gi, '')
     .replace(/[ \t]+([.,!?])/g, '$1').replace(/[ \t]{2,}/g, ' ').replace(/[ \t]+$/gm, '').trim()
 
-async function preguntar(modelo, contents, espera, sistema) {
-  const res = await fetch(`${api}/${modelo}:generateContent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': global.ia.key },
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: sistema }] }, contents }),
+function formatearHistorial(turnos = []) {
+  if (!turnos.length) return ''
+  const lineas = turnos.map(t => {
+    const rol = t.role === 'model' ? 'Bot' : 'Usuario'
+    const msg = t.parts?.map(p => p.text || '').join(' ').trim()
+    return `${rol}: ${msg}`
+  }).filter(Boolean)
+  return lineas.length ? `\n\nHistorial reciente:\n${lineas.join('\n')}` : ''
+}
+
+async function preguntarKyokoAPI(pregunta, historial, sistema, espera = 25_000, modelo = modeloPorDefecto) {
+  const textoConContexto = historial ? `${historial}\nUsuario: ${pregunta}` : pregunta
+  const params = new URLSearchParams({
+    apiKey: kyokoApiKey,
+    text: textoConContexto,
+    promptSystem: sistema,
+    model: modelo
+  })
+
+  const url = `${kyokoBaseUrl}?${params.toString()}`
+  const res = await fetch(url, {
+    method: 'GET',
     signal: AbortSignal.timeout(espera)
   })
+
   const json = await res.json().catch(() => ({}))
-  if (!res.ok) {
-    const e = new Error(json.error?.message || `HTTP ${res.status}`)
+  if (!res.ok || json.status === false) {
+    const e = new Error(json.error || `HTTP ${res.status}`)
     e.status = res.status
     throw e
   }
-  const texto = json.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim()
-  if (!texto) throw Object.assign(new Error(`sin respuesta (${json.candidates?.[0]?.finishReason || json.promptFeedback?.blockReason || '?'})`), { status: 0 })
+
+  const texto = String(json.data?.response || json.response || '').trim()
+  if (!texto) {
+    throw Object.assign(new Error('sin respuesta'), { status: 0 })
+  }
   return texto
 }
 
-async function preguntarGroq(modelo, contents, espera, sistema) {
-  const messages = [
-    { role: 'system', content: sistema },
-    ...contents.map(c => ({ role: c.role === 'model' ? 'assistant' : 'user', content: c.parts.map(p => p.text || '').join('') }))
-  ]
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${global.ia.groq.key}` },
-    body: JSON.stringify({ model: modelo, messages }),
-    signal: AbortSignal.timeout(espera)
-  })
-  const json = await res.json().catch(() => ({}))
-  if (!res.ok) throw Object.assign(new Error(json.error?.message || `HTTP ${res.status}`), { status: res.status })
-  const texto = (json.choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim()
-  if (!texto) throw Object.assign(new Error('sin respuesta'), { status: 0 })
-  return texto
-}
-
-const keyMala = e => (e.status === 400 && /api key/i.test(e.message)) || e.status === 401 || e.status === 403
-
-async function responder(contents, tono, esCreator = false) {
+async function responder(pregunta, turnos, tono, esCreator = false) {
   const sistema = `${instrucciones(esCreator)}\n\n${tono}`
-  const conImagen = contents.some(c => c.parts.some(p => p.inline_data))
-  const gemini = global.ia?.key ? [...new Set(global.ia.modelos || [])] : []
-  const groq = global.ia?.groq?.key && !conImagen ? global.ia.groq.modelos || [] : []
-  const intentos = [
-    ...(gemini[0] ? [['gemini', gemini[0], 25_000], ['gemini', gemini[0], 25_000]] : []),
-    ...groq.map(m => ['groq', m, 20_000]),
-    ...gemini.slice(1).map(m => ['gemini', m, 12_000])
-  ]
-  const fallos = []
-  const descartados = new Set()
-  let ultimo = new Error('no hay modelos configurados')
-  for (const [i, [proveedor, modelo, espera]] of intentos.entries()) {
-    if (descartados.has(proveedor)) continue
-    try {
-      return proveedor === 'groq'
-        ? await preguntarGroq(modelo, contents, espera, sistema)
-        : await preguntar(modelo, contents, espera, sistema)
-    } catch (e) {
-      ultimo = e
-      fallos.push(`${modelo}: ${e.name === 'TimeoutError' ? 'no respondió a tiempo' : e.message.slice(0, 100)}`)
-      if (keyMala(e)) {
-        console.error(`❌ ia: la key de ${proveedor} no sirve (${e.message.slice(0, 100)})`)
-        descartados.add(proveedor)
-      }
-      if (i === 0) await new Promise(r => setTimeout(r, 1000))
-    }
-  }
-  console.error(`❌ ia: ningún modelo respondió\n  ${fallos.join('\n  ')}`)
-  throw ultimo
-}
-
-const conEstilo = (modelo, texto) => /gemini-2\.5/.test(modelo)
-  ? `Dilo en español con acento colombiano costeño, relajado: ${texto}`
-  : texto
-
-async function hablar(texto) {
-  let ultimo
-  for (const modelo of modelosVoz) {
-    try {
-      const res = await fetch(`${api}/${modelo}:generateContent`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': global.ia.key },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: conEstilo(modelo, texto) }] }],
-          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voz } } } }
-        }),
-        signal: AbortSignal.timeout(40_000)
-      })
-      const json = await res.json().catch(() => ({}))
-      if (!res.ok) throw Object.assign(new Error(json.error?.message || `HTTP ${res.status}`), { status: res.status })
-      const audio = json.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData
-      if (!audio) throw new Error('sin audio')
-      return { datos: Buffer.from(audio.data, 'base64'), mime: audio.mimeType || '' }
-    } catch (e) {
-      ultimo = e
-    }
-  }
-  throw ultimo
+  const historial = formatearHistorial(turnos)
+  return await preguntarKyokoAPI(pregunta, historial, sistema, 25_000, modeloPorDefecto)
 }
 
 async function aNotaDeVoz({ datos, mime }) {
@@ -218,13 +165,6 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   const conVoz = /voz/i.test(command) || pideVozEnTexto
   const creator = esCreador(m)
 
-  if (!global.ia?.key && !global.ia?.groq?.key) {
-    await m.reply(m.isOwner
-      ? '_Falta la key de la IA: ponla en *global.ia.key* de settings.js (es gratis en aistudio.google.com/apikey) y reinicia el bot._'
-      : '_La IA todavía no está configurada._')
-    return false
-  }
-
   const src = /^image\//.test(m.mimetype || '') ? m : /^image\//.test(m.quoted?.mimetype || '') ? m.quoted : null
   let pregunta = (text || '').trim()
   if (m.quoted?.text && !src) pregunta = `${pregunta}\n\n(Mensaje citado: "${m.quoted.text.slice(0, 1500)}")`.trim()
@@ -246,16 +186,15 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
   ocupados.add(m.sender)
   await m.espera(conVoz ? '🎙️' : '🤖')
   try {
-    const partes = []
+    let textoConsulta = pregunta
     if (src) {
       const img = await src.download()
       if (img.length > maxImagen) {
         await m.reply('_La imagen es muy pesada._')
         return false
       }
-      partes.push({ inline_data: { mime_type: src.mimetype.split(';')[0], data: img.toString('base64') } })
+      textoConsulta = `${pregunta || 'Describe esta imagen.'} (Nota: el usuario envió una imagen, pero este endpoint de texto no procesa imágenes directamente).`
     }
-    partes.push({ text: pregunta || 'Describe esta imagen.' })
 
     const previo = memoria.get(m.sender)
     const turnos = previo && previo.hasta > Date.now() ? previo.turnos : []
@@ -263,8 +202,9 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
     const extraVoz = conVoz
       ? ' Esta respuesta se va a escuchar como nota de voz: máximo 3 o 4 frases, sin emojis ni formato, con las palabras completas (que, porque, para), como si hablaras.'
       : ''
+
     const respuesta = ajustarRisa(
-      await responder([...turnos, { role: 'user', parts: partes }], tono.texto + extraVoz, creator),
+      await responder(textoConsulta, turnos, tono.texto + extraVoz, creator),
       tono.risa
     )
 
@@ -278,13 +218,10 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
       const dicho = paraVoz(respuesta)
       let audio = null
       let fallo
-      for (const proveedorAudio of [() => hablar(dicho), async () => ({ datos: await vozGoogle(dicho, 'es'), mime: 'audio/mpeg' })]) {
-        try {
-          audio = await aNotaDeVoz(await proveedorAudio())
-          break
-        } catch (e) {
-          fallo = e
-        }
+      try {
+        audio = await aNotaDeVoz({ datos: await vozGoogle(dicho, 'es'), mime: 'audio/mpeg' })
+      } catch (e) {
+        fallo = e
       }
       if (audio) {
         await conn.sendMessage(m.chat, { audio, mimetype: 'audio/ogg; codecs=opus', ptt: true }, { quoted: m })
@@ -292,8 +229,10 @@ let handler = async (m, { conn, text, usedPrefix, command }) => {
       }
       console.error('❌ iavoz:', fallo?.code === 'ENOENT' ? 'ffmpeg no está instalado' : fallo?.message.slice(0, 150))
     }
+
     await m.reply(respuesta.replace(/\*\*(.+?)\*\*/g, '*$1*'))
   } catch (e) {
+    console.error('❌ ia:', e.message)
     await m.reply(e.status === 429
       ? '_Se acabó la cuota gratis de la IA por ahora, inténtalo más tarde._ ⏳'
       : global.messages.error)
