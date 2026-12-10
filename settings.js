@@ -55,6 +55,12 @@ global.lolhuman = {
 key: 'f3d287226ae827c9504b6131'
 }
 
+global.api = {
+  url: 'https://celestapi.qzz.io',
+  key: '7nonnly'
+}
+
+
 global.sticker = {
   packname: ({ grupo, usuario, cursiva }) => {
     const lines = []
