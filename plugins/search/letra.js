@@ -1,35 +1,46 @@
 import { getJson } from '../../lib/helpers/http.js'
 
-const identidad = { 'User-Agent': 'Lucy/1.0 (bot de WhatsApp)' }
-const cortar = (texto, max) => texto.length > max ? texto.slice(0, max).replace(/\s+\S*$/, '') + '...' : texto
-
 let handler = async (m, { text, usedPrefix, command }) => {
   const texto = (text || '').trim()
   if (!texto) {
-    await m.reply(`_Escribe *${usedPrefix + command} <canción>* para buscar la letra._ 🎵`)
+    await m.reply(`✎ Escribe *${usedPrefix + command} <petición>* para que *Gemini* te responda.`)
     return false
   }
   
-  await m.espera('🔍')
+  const botname = 'test'
+  const prompt = `Tu nombre es ${botname} y parece haber sido creada por 7Noonly. Tu versión actual es 1.0, Tú usas el idioma Español. Llamarás a las personas por su nombre, te gusta ser divertida, y te encanta aprender. Lo más importante es que debes ser amigable con la persona con la que estás hablando.`
+  
+  const lucyUrl = global?.api?.lucy?.url
+  const lucyKey = global?.api?.lucy?.key
+  
+  if (!lucyUrl || !lucyKey) {
+    await m.reply('✎ Falta configurar *global.api.lucy.url* o *global.api.lucy.key*.')
+    return false
+  }
+  
+  const apiUrl = `${lucyUrl}/api/ai/gemini?apiKey=${encodeURIComponent(lucyKey)}&text=${encodeURIComponent(texto)}&promptSystem=${encodeURIComponent(prompt)}`
+  
+  await m.espera('⏳')
   try {
-    const lista = await getJson(`https://lrclib.net/api/search?q=${encodeURIComponent(texto)}`, { headers: identidad, timeout: 20_000 })
-    const conLetra = lista.filter(c => c.plainLyrics?.trim())
-    const cancion = conLetra.find(c => c.artistName.trim().toLowerCase() !== c.trackName.trim().toLowerCase()) || conLetra[0]
-    if (!cancion) {
-      await m.reply('_No encontré resultados para esa canción, inténtalo de nuevo._ 🔄')
+    const json = await getJson(apiUrl, { timeout: 25_000 })
+    const replyText = json?.data?.response || json?.result
+    
+    if (!json?.status || !replyText) {
+      await m.reply('✎ No se pudo obtener una *respuesta* válida.')
       return false
     }
-    return m.reply(`- _*${cancion.trackName}* de *${cancion.artistName}*_ 🎵\n\n${cortar(cancion.plainLyrics.trim(), 3500)}`)
+    
+    return m.reply(replyText)
   } catch (e) {
-    console.error('❌ letra:', e.message)
+    console.error('❌ gemini:', e.message)
     await m.reply(global.messages.error)
     return false
   }
 }
 
-handler.command = ['letra', 'lyrics']
-handler.help = ['letra <cancion>']
-handler.tags = ['bs']
+handler.command = ['ia', 'ai', 'gemini', 'chatgpt', 'gpt', 'test']
+handler.help = ['ia <petición>']
+handler.tags = ['ai']
 handler.registered = true
 
 export default handler
