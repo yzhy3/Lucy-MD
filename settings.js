@@ -56,7 +56,7 @@ key: 'f3d287226ae827c9504b6131'
 }
 
 global.api = {
- marin: { url: "https://celestapi.qzz.io", key: '7nonnly'}
+ marin: { url: "https://marin-api.cc.cd", key: '7nonnly'}
 }
 
 
