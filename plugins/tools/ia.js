@@ -105,20 +105,20 @@ function formatearHistorial(turnos = []) {
 
 async function consultarUnModelo(pregunta, historial, sistema, espera, modelo) {
   const textoConContexto = historial ? `${historial}\nUsuario: ${pregunta}` : pregunta
-  const params = new URLSearchParams({
-    apiKey: kyokoApiKey,
-    text: textoConContexto,
-    promptSystem: sistema,
-    model: modelo
-  })
 
-  const url = `${kyokoBaseUrl}?${params.toString()}`
-  const res = await fetch(url, {
-    method: 'GET',
+  const res = await fetch(kyokoBaseUrl, {
+    method: 'POST',
     headers: {
+      'Content-Type': 'application/json',
       'Accept': 'application/json',
       'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
     },
+    body: JSON.stringify({
+      apiKey: kyokoApiKey,
+      text: textoConContexto,
+      promptSystem: sistema,
+      model: modelo
+    }),
     signal: AbortSignal.timeout(espera)
   })
 
