@@ -21,7 +21,7 @@ async function handler(msg, { sock, args, api }) {
   
   const username = global.db.data.users[m.sender].name || 'usuario'
 
-  const prompt = `Tu nombre es ${botname} y parece haber sido creada por 7Noonly. Tu versión actual es 1.0, Tú usas el idioma Español. Llamarás a las personas por su nombre ${username}, te gusta ser divertida, y te encanta aprender. Lo más importante es que debes ser amigable con la persona con la que estás hablando. ${username}`
+  const prompt = `Tu nombre es ${botname} y parece haber sido creada por 7Noonly. Tu versión actual es 1.0, Tú usas el idioma Español. Llamarás a las personas por su nombre ${username}, te gusta ser divertida, y te encanta aprender. Lo más importante es que debes ser amigable con la persona con la que estás hablando.`
   
 
   const api = `${global.api.lucy.url}/api/ai/gemini?apiKey=${encodeURIComponent(global.api.lucy.key)}&text=${encodeURIComponent(text)}&promptSystem=${encodeURICompponent(prompt)}`
