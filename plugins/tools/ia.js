@@ -8,9 +8,11 @@ let handler = async (m, { text, usedPrefix, command }) => {
   }
   
   const botName = global.config?.bot?.name || global.wm || 'Lucy'
-  const name = global.db.data.users[m.sender].name || 'usuario'
   
-  const prompt = `Tu nombre es ${botname}, Tú usas el idioma Español. Llamarás a las personas por su nombre ${name}, te gusta ser divertida, y te encanta aprender. Lo más importante es que debes ser amigable con la persona con la que estás hablando ${name}.`
+  const usuario = global.db.data.users[m.sender].name || 'usuario'
+  
+  const prompt = `Tu nombre es ${botname}, Tú usas el idioma Español. Llamarás a las personas por su nombre ${usuario}, te gusta ser divertida, y te encanta aprender. Lo más importante es que debes ser amigable con la persona con la que estás. t
+   hablando ${usuario}.`
   
   
   const apiUrl = `${global.api.lucy.url}/api/ai/gemini?apiKey=${encodeURIComponent(global.api.lucy.key)}&text=${encodeURIComponent(texto)}&promptSystem=${encodeURIComponent(prompt)}`
