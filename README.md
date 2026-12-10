@@ -1,6 +1,6 @@
 <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=150&section=header&text=Lucy-MD%20&FontSize=30&fontColor=FFFFFF&animation=fadeIn" width="100%"/> 
 <p align="center">
-<img src="https://files.catbox.moe/hqwarl.jpeg" />
+<img src="https://files.catbox.moe/5mbwu1.gif" />
 <p/>
 
 <p align="center"
