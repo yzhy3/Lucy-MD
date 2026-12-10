@@ -1,72 +1,39 @@
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
-import crypto from 'crypto'
-import { execFile } from 'child_process'
-import { promisify } from 'util'
+import { getJson } from '../../lib/helpers/http.js'
 
-const execFileAsync = promisify(execFile)
-
-async function handler(msg, { sock, args, api }) {
-  const text = args.join(' ').trim()
-  if (!text) {
-    return sock.sendMessage(
-      msg.chat,
-      { text: '✎ Escriba una *petición* para que *Gemini* le responda.' },
-      { quoted: msg },
-    )
+let handler = async (m, { text, usedPrefix, command }) => {
+  const texto = (text || '').trim()
+  if (!texto) {
+    await m.reply(`✎ Escribe *${usedPrefix + command} <petición>* para que *Gemini* te responda.`)
+    return false
   }
-
+  
   const botname = 'test'
-
   const prompt = `Tu nombre es ${botname} y parece haber sido creada por 7Noonly. Tu versión actual es 1.0, Tú usas el idioma Español. Llamarás a las personas por su nombre, te gusta ser divertida, y te encanta aprender. Lo más importante es que debes ser amigable con la persona con la que estás hablando.`
-
-  const lucyUrl = global?.api?.lucy?.url || api?.lucy?.url
-  const lucyKey = global?.api?.lucy?.key || api?.lucy?.key
-
-  if (!lucyUrl || !lucyKey) {
-    return sock.sendMessage(
-      msg.chat,
-      { text: '✎ Falta configurar *global.api.lucy.url* o *global.api.lucy.key*.' },
-      { quoted: msg },
-    )
-  }
-
-  const apiUrl = `${lucyUrl}/api/ai/gemini?apiKey=${encodeURIComponent(lucyKey)}&text=${encodeURIComponent(text)}&promptSystem=${encodeURIComponent(prompt)}`
-
+  
+  
+  const apiUrl = `${global.api.lucy.url}/api/ai/gemini?apiKey=${encodeURIComponent(global.api.lucy.key)}&text=${encodeURIComponent(texto)}&promptSystem=${encodeURIComponent(prompt)}`
+  
+  await m.espera('⏳')
   try {
-    const sentMsg = await sock.sendMessage(
-      msg.chat,
-      { text: '✎ *Gemini* está procesando tu respuesta...' },
-      { quoted: msg },
-    )
-
-    const res = await fetch(apiUrl)
-    const json = await res.json()
+    const json = await getJson(apiUrl, { timeout: 25_000 })
     const replyText = json?.data?.response || json?.result
-
+    
     if (!json?.status || !replyText) {
-      return sock.sendMessage(
-        msg.chat,
-        { text: '✎ No se pudo obtener una *respuesta* válida' },
-        { quoted: msg },
-      )
+      await m.reply('✎ No se pudo obtener una *respuesta* válida.')
+      return false
     }
-
-    await sock.sendMessage(
-      msg.chat,
-      { text: replyText, edit: sentMsg.key },
-    )
-  } catch (err) {
-    console.error(err)
-    await sock.sendMessage(
-      msg.chat,
-      { text: '✎ Ocurrió un *error* al consultar a *Gemini*.' },
-      { quoted: msg },
-    )
+    
+    return m.reply(replyText)
+  } catch (e) {
+    console.error('❌ gemini:', e.message)
+    await m.reply(global.messages.error)
+    return false
   }
 }
 
 handler.command = ['ia', 'ai', 'gemini', 'chatgpt', 'gpt', 'test']
+handler.help = ['ia <petición>']
+handler.tags = ['ai']
+handler.registered = true
 
 export default handler
