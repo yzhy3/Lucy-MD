@@ -19,8 +19,6 @@ async function handler(msg, { sock, args, api }) {
   
   const botname = 'test'
   
-  const username = global.db.data.users[m.sender].name || 'usuario'
-
   const prompt = `Tu nombre es ${botname} y parece haber sido creada por 7Noonly. Tu versión actual es 1.0, Tú usas el idioma Español. Llamarás a las personas por su nombre, te gusta ser divertida, y te encanta aprender. Lo más importante es que debes ser amigable con la persona con la que estás hablando.`
   
 
@@ -33,7 +31,7 @@ async function handler(msg, { sock, args, api }) {
       { quoted: msg },
     )
 
-    const res = await fetch(apiUrl)
+    const res = await fetch(api)
     const json = await res.json()
     const replyText = json?.data?.response || json?.result
 
