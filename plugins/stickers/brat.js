@@ -2,7 +2,7 @@ import { createSticker, autorSticker } from '../../lib/sticker.js'
 
 const fetchSticker = async (text, attempt = 1) => {
   try {
-    const response = await fetch(`${global.api.lucy.url}/api/maker/brat?apiKey=${global.api.lucy.key}?text=${encodeURIComponent(text)}`)
+    const response = await fetch(`${global.api.lucy.url}/api/maker/brat?apiKey=${global.api.lucy.key}&text=${encodeURIComponent(text)}`)
     
     if (response.status === 429 && attempt <= 3) {
       const retryAfterHeader = response.headers.get('retry-after')
