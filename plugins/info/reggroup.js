@@ -35,7 +35,7 @@ let handler = async (m, { conn }) => {
     if (!lista.length)
       return m.reply('❌ No se encontraron grupos.')
 
-    let texto = `╭━━━〔 🌱 Lucy 〕━━━╮\n`
+    let texto = `╭━━━〔  Marin Kitagawa 〕━━━╮\n`
     texto += `┃ 📊 REGISTROS POR GRUPO\n`
     texto += `┣━━━━━━━━━━━━━━━━━━\n`
 
