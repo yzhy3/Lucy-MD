@@ -7,8 +7,10 @@ let handler = async (m, { text, usedPrefix, command }) => {
     return false
   }
   
-  const botname = 'test'
-  const prompt = `Tu nombre es ${botname} y parece haber sido creada por 7Noonly. Tu versión actual es 1.0, Tú usas el idioma Español. Llamarás a las personas por su nombre, te gusta ser divertida, y te encanta aprender. Lo más importante es que debes ser amigable con la persona con la que estás hablando.`
+  const botName = global.config?.bot?.name || global.wm || 'Lucy'
+  const name = user?.name || m.pushName || await conn.getName(m.sender)
+  
+  const prompt = `Tu nombre es ${botname}, Tú usas el idioma Español. Llamarás a las personas por su nombre ${name}, te gusta ser divertida, y te encanta aprender. Lo más importante es que debes ser amigable con la persona con la que estás hablando ${name}.`
   
   
   const apiUrl = `${global.api.lucy.url}/api/ai/gemini?apiKey=${encodeURIComponent(global.api.lucy.key)}&text=${encodeURIComponent(texto)}&promptSystem=${encodeURIComponent(prompt)}`
