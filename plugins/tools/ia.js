@@ -17,8 +17,7 @@ async function handler(msg, { sock, args, api }) {
     )
   }
 
-  const baseUrl = api.url.replace(/\/+$/, '')
-  const apiUrl = `${baseUrl}/api/ai/gemini?apiKey=${encodeURIComponent(api.key)}&text=${encodeURIComponent(text)}`
+  const api = `${global.api.lucy.url}/api/ai/gemini?apiKey=${encodeURIComponent(global.api.lucy.key)}&text=${encodeURIComponent(text)}`
 
   try {
     const sentMsg = await sock.sendMessage(
@@ -53,6 +52,6 @@ async function handler(msg, { sock, args, api }) {
   }
 }
 
-handler.command = ['ia', 'ai', 'gemini', 'chatgpt', 'gpt', 'iavoz', 'aivoz', 'iav']
+handler.command = ['ia', 'ai', 'gemini', 'chatgpt', 'gpt']
 
 export default handler
