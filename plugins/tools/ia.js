@@ -8,7 +8,7 @@ let handler = async (m, { text, usedPrefix, command }) => {
   }
   
   const botName = global.config?.bot?.name || global.wm || 'Lucy'
-  const name = user?.name || m.pushName || await conn.getName(m.sender)
+  const name = global.db.data.users[m.sender].name || 'usuario'
   
   const prompt = `Tu nombre es ${botname}, Tú usas el idioma Español. Llamarás a las personas por su nombre ${name}, te gusta ser divertida, y te encanta aprender. Lo más importante es que debes ser amigable con la persona con la que estás hablando ${name}.`
   
