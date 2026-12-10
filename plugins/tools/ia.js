@@ -36,20 +36,20 @@ async function handler(msg, { sock, args, api }) {
     const replyText = json?.data?.response || json?.result
 
     if (!json?.status || !replyText) {
-      return sock.sendMessage(
+      return conn.sendMessage(
         msg.chat,
         { text: '✎ No se pudo obtener una *respuesta* válida' },
         { quoted: msg },
       )
     }
 
-    await sock.sendMessage(
+    await conn.sendMessage(
       msg.chat,
       { text: replyText, edit: sentMsg.key },
     )
   } catch (err) {
     console.error(err)
-    await sock.sendMessage(
+    await conn.sendMessage(
       msg.chat,
       { text: '✎ Ocurrió un *error* al consultar a *Gemini*.' },
       { quoted: msg },
