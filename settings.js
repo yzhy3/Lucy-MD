@@ -6,7 +6,7 @@ global.owner = ['50764866337']
 global.botNumber = ''
 
 
-global.botName = 'Lucy'
+global.botName = 'Marin Kitagawa'
 global.version = '1.0.0'
 global.dev = 'lzzin.xyz'
 
