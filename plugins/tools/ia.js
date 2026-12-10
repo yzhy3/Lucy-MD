@@ -7,7 +7,7 @@ let handler = async (m, { text, usedPrefix, command }) => {
     return false
   }
   
-  const botName = global.config?.bot?.name || global.wm || 'Lucy'
+  const botName = global.config?.bot?.name || global.wm || 'Marin Kitagawa'
   
   const usuario = global.db.data.users[m.sender].name || 'usuario'
   
@@ -15,7 +15,7 @@ let handler = async (m, { text, usedPrefix, command }) => {
    hablando ${usuario}.`
   
   
-  const apiUrl = `${global.api.lucy.url}/api/ai/gemini?apiKey=${encodeURIComponent(global.api.lucy.key)}&text=${encodeURIComponent(texto)}&promptSystem=${encodeURIComponent(prompt)}`
+  const apiUrl = `${global.api.marin.url}/api/ai/gemini?apiKey=${encodeURIComponent(global.api.marin.key)}&text=${encodeURIComponent(texto)}&promptSystem=${encodeURIComponent(prompt)}`
   
   await m.espera('⏳')
   try {
