@@ -18,7 +18,7 @@ let handler = async (m, { text, usedPrefix, command }) => {
     return false
   }
   
-  const apiUrl = `${lucyUrl}/api/ai/gemini?apiKey=${encodeURIComponent(lucyKey)}&text=${encodeURIComponent(texto)}&promptSystem=${encodeURIComponent(prompt)}`
+  const apiUrl = `${global.api.lucy.url}/api/ai/gemini?apiKey=${encodeURIComponent(global.api.lucy.key)}&text=${encodeURIComponent(texto)}&promptSystem=${encodeURIComponent(prompt)}`
   
   await m.espera('⏳')
   try {
