@@ -90,7 +90,7 @@ let handler = async (m, { conn, text, usedPrefix, command, participants, groupMe
 
         const res = await conn.groupParticipantsUpdate(m.chat, [target], 'remove')
         if (String(res?.[0]?.status ?? '200') !== '200') return m.reply(global.messages.botAdmin)
-        return conn.sendMessage(m.chat, { text: '_¡Un imbécil fue eliminado con éxito!_ 🔥' })
+        return conn.sendMessage(m.chat, { text: '_¡Fue eliminado con éxito!_ 🔥' })
       }
     }
   } catch (e) {
