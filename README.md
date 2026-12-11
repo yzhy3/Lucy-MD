@@ -1,6 +1,6 @@
 <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=150&section=header&text=Marin-MD%20&FontSize=30&fontColor=FFFFFF&animation=fadeIn" width="100%"/> 
 
-<h1 aling='center'> MARIN KITAGAWA BOT - MD ⭐️ </h1>
+<h1 align='center'> MARIN K. BOT - MD ⭐️ </h1>
 
 <p align="center">
 <img src="https://files.catbox.moe/5mbwu1.gif" />
