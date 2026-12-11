@@ -72,7 +72,7 @@
               placeholder="••••••••" required />
           </div>
           <p id="login-error" class="text-marin-danger text-sm hidden"></p>
-          <button type="submit"
+          <button type="submit" id="login-btn"
             class="w-full bg-gradient-to-r from-marin-accent to-marin-accent2 text-white font-semibold py-3 rounded-xl hover:opacity-90 transition flex items-center justify-center gap-2">
             <i data-lucide="log-in" class="w-4 h-4"></i>
             Entrar
@@ -94,7 +94,7 @@
         </div>
         <div class="flex items-center gap-3">
           <span id="conn-badge" class="text-xs px-2.5 py-1 rounded-full bg-gray-700 text-gray-300">—</span>
-          <button onclick="logout()" class="text-gray-400 hover:text-white transition p-1.5 rounded-lg hover:bg-marin-700">
+          <button onclick="logout()" title="Cerrar sesión" class="text-gray-400 hover:text-white transition p-1.5 rounded-lg hover:bg-marin-700">
             <i data-lucide="log-out" class="w-4 h-4"></i>
           </button>
         </div>
@@ -173,45 +173,76 @@
   </div>
 
   <script>
-    let token = localStorage.getItem('marin_panel_token') || ''
+    const TOKEN_KEY = 'marin_panel_token'
+    let token = localStorage.getItem(TOKEN_KEY) || ''
     let allGroups = []
+    let statusTimer = null
     const $ = id => document.getElementById(id)
 
     async function api(path, opts = {}) {
       const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) }
       if (token) headers['X-Panel-Token'] = token
+
       const res = await fetch(path, { ...opts, headers })
-      if (res.status === 401) { logout(); throw new Error('Sesión expirada') }
-      return res.json()
+      let data = {}
+      try {
+        data = await res.json()
+      } catch {
+        data = {}
+      }
+
+      if (res.status === 401 && path !== '/api/login') {
+        logout(false)
+        throw new Error('Sesión expirada. Vuelve a iniciar sesión.')
+      }
+
+      if (!res.ok && !data.error) {
+        data.error = `Error HTTP ${res.status}`
+      }
+
+      return data
     }
 
     $('login-form').addEventListener('submit', async e => {
       e.preventDefault()
       $('login-error').classList.add('hidden')
+      const btn = $('login-btn')
+      btn.disabled = true
+
       try {
         const data = await api('/api/login', {
           method: 'POST',
           body: JSON.stringify({ password: $('password').value })
         })
-        if (data.ok) {
+        if (data.ok && data.token) {
           token = data.token
-          localStorage.setItem('marin_panel_token', token)
+          localStorage.setItem(TOKEN_KEY, token)
+          $('password').value = ''
           showDashboard()
         } else {
-          $('login-error').textContent = data.error || 'Error'
+          $('login-error').textContent = data.error || 'Contraseña incorrecta'
           $('login-error').classList.remove('hidden')
         }
       } catch (err) {
-        $('login-error').textContent = err.message
+        $('login-error').textContent = err.message || 'Error al iniciar sesión'
         $('login-error').classList.remove('hidden')
+      } finally {
+        btn.disabled = false
       }
     })
 
-    function logout() {
+    function logout(clearStored = true) {
+      if (statusTimer) {
+        clearInterval(statusTimer)
+        statusTimer = null
+      }
       token = ''
-      localStorage.removeItem('marin_panel_token')
+      if (clearStored) {
+        localStorage.removeItem(TOKEN_KEY)
+      }
       $('dashboard').classList.add('hidden')
       $('login-screen').classList.remove('hidden')
+      lucide.createIcons()
     }
 
     function showDashboard() {
@@ -220,12 +251,27 @@
       lucide.createIcons()
       loadStatus()
       loadGroups()
-      setInterval(loadStatus, 15000)
+      if (statusTimer) clearInterval(statusTimer)
+      statusTimer = setInterval(loadStatus, 15000)
     }
 
-    if (token) {
-      api('/api/status').then(() => showDashboard()).catch(() => logout())
+    async function checkSavedSession() {
+      if (!token) return
+      try {
+        const res = await fetch('/api/session', {
+          headers: { 'X-Panel-Token': token }
+        })
+        if (res.ok) {
+          showDashboard()
+        } else if (res.status === 401) {
+          logout(true)
+        }
+      } catch {
+        // Si hay error de red temporal, no borramos el token guardado
+      }
     }
+
+    checkSavedSession()
 
     function formatUptime(s) {
       const d = Math.floor(s / 86400)
@@ -257,7 +303,10 @@
     async function loadGroups() {
       try {
         const d = await api('/api/groups')
-        if (!d.ok) return
+        if (!d.ok) {
+          $('groups-list').innerHTML = `<p class="text-red-400 text-sm text-center py-6">${escapeHtml(d.error || 'Error al cargar grupos')}</p>`
+          return
+        }
         allGroups = d.groups || []
         renderGroups(allGroups)
         const sel = $('msg-jid')
@@ -268,8 +317,8 @@
           opt.textContent = g.name
           sel.appendChild(opt)
         })
-      } catch {
-        $('groups-list').innerHTML = '<p class="text-red-400 text-sm text-center py-6">Error al cargar grupos</p>'
+      } catch (err) {
+        $('groups-list').innerHTML = `<p class="text-red-400 text-sm text-center py-6">${escapeHtml(err.message || 'Error al cargar grupos')}</p>`
       }
     }
 
@@ -292,7 +341,7 @@
           <div class="flex items-start justify-between gap-3 mb-3">
             <div class="min-w-0">
               <p class="font-medium text-sm truncate">${escapeHtml(g.name)}</p>
-              <p class="text-xs text-gray-500 font-mono truncate">${g.jid}</p>
+              <p class="text-xs text-gray-500 font-mono truncate">${escapeHtml(g.jid)}</p>
             </div>
             ${g.participants ? `<span class="text-xs text-gray-500 shrink-0">${g.participants} miembros</span>` : ''}
           </div>
@@ -333,6 +382,9 @@
         if (d.ok) {
           const g = allGroups.find(x => x.jid === jid)
           if (g) g[setting] = value
+        } else {
+          alert('Error: ' + (d.error || 'No se pudo actualizar'))
+          loadGroups()
         }
       } catch (e) {
         alert('Error: ' + e.message)
