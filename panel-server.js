@@ -5,6 +5,7 @@
 
 import express from 'express'
 import path from 'path'
+import fs from 'fs'
 import { fileURLToPath } from 'url'
 import os from 'os'
 import crypto from 'crypto'
@@ -13,30 +14,70 @@ import { saveDatabase } from './lib/database.js'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const PANEL_PASSWORD = process.env.PANEL_PASSWORD || 'marin2026'
-const PORT = process.env.PORT || process.env.SERVER_PORT || 3000
+const PORT = Number(process.env.PORT || process.env.SERVER_PORT || 3000)
+const TOKENS_FILE = path.join(__dirname, 'storage', 'panel-tokens.json')
+const MAX_TOKENS = 50
 
-const validTokens = new Set()
+function loadTokens() {
+  try {
+    if (!fs.existsSync(TOKENS_FILE)) return []
+    const raw = fs.readFileSync(TOKENS_FILE, 'utf8')
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter(t => typeof t === 'string' && t.length > 10)
+  } catch {
+    return []
+  }
+}
+
+function saveTokens(tokensSet) {
+  try {
+    fs.mkdirSync(path.dirname(TOKENS_FILE), { recursive: true })
+    const list = [...tokensSet].slice(-MAX_TOKENS)
+    fs.writeFileSync(TOKENS_FILE, JSON.stringify(list, null, 2), 'utf8')
+  } catch (e) {
+    console.error('[Torre de Control] Error guardando tokens:', e.message)
+  }
+}
+
+const validTokens = new Set(loadTokens())
 
 function generateToken() {
   return crypto.randomBytes(32).toString('hex')
 }
 
+function extractToken(req) {
+  const headerToken = req.headers['x-panel-token']
+  if (typeof headerToken === 'string' && headerToken.trim()) {
+    return headerToken.trim()
+  }
+  
+  const authHeader = req.headers.authorization
+  if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    return authHeader.slice(7).trim()
+  }
+  
+  if (typeof req.query?.token === 'string' && req.query.token.trim()) {
+    return req.query.token.trim()
+  }
+  
+  return ''
+}
+
 function authMiddleware(req, res, next) {
-  if (req.path === '/api/login') return next()
+  if (req.path === '/login') return next()
   
-  const token =
-    req.headers['x-panel-token'] ||
-    req.headers.authorization?.replace('Bearer ', '') ||
-    req.query.token
-  
+  const token = extractToken(req)
   if (!token || !validTokens.has(token)) {
     return res.status(401).json({ ok: false, error: 'No autorizado' })
   }
+  
   next()
 }
 
 export function startPanel() {
   const app = express()
+  
   app.use(express.json({ limit: '1mb' }))
   app.use(express.static(path.join(__dirname, 'public')))
   app.use('/api', authMiddleware)
@@ -44,16 +85,25 @@ export function startPanel() {
   // ---------- LOGIN ----------
   app.post('/api/login', (req, res) => {
     const { password } = req.body || {}
-    if (password === PANEL_PASSWORD) {
+    if (typeof password === 'string' && password === PANEL_PASSWORD) {
       const token = generateToken()
       validTokens.add(token)
-      if (validTokens.size > 20) {
+      
+      while (validTokens.size > MAX_TOKENS) {
         const first = validTokens.values().next().value
         validTokens.delete(first)
       }
+      
+      saveTokens(validTokens)
       return res.json({ ok: true, token })
     }
+    
     return res.status(401).json({ ok: false, error: 'Contraseña incorrecta' })
+  })
+  
+  // ---------- VERIFY SESSION ----------
+  app.get('/api/session', (req, res) => {
+    res.json({ ok: true, authenticated: true })
   })
   
   // ---------- STATUS ----------
@@ -106,7 +156,7 @@ export function startPanel() {
               welcome: !!chat.welcome,
               detect: !!chat.detect,
               antilink: !!chat.antilink,
-              bot: chat.bot !== false, // default true
+              bot: chat.bot !== false,
               nsfw: !!chat.nsfw,
               antidelete: !!chat.antidelete,
               antispam: !!chat.antispam
@@ -115,7 +165,6 @@ export function startPanel() {
         } catch {}
       }
       
-      // Fallback a DB
       if (groups.length === 0 && global.db?.data?.chats) {
         groups = Object.entries(global.db.data.chats)
           .filter(([jid]) => jid.endsWith('@g.us'))
@@ -159,7 +208,7 @@ export function startPanel() {
       }
       
       global.db.data.chats[jid][setting] = !!value
-      saveDatabase()
+      if (typeof saveDatabase === 'function') saveDatabase()
       
       res.json({ ok: true, jid, setting, value: !!value })
     } catch (e) {
@@ -193,13 +242,15 @@ export function startPanel() {
     setTimeout(() => process.exit(0), 800)
   })
   
-  // SPA fallback
-  app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'))
+  // SPA fallback (compatible con Express 4 y Express 5)
+  const indexPath = path.join(__dirname, 'public', 'index.html')
+  app.get('/{*splat}', (req, res) => {
+    res.sendFile(indexPath)
   })
   
-  app.listen(PORT, () => {
-    console.log(`[Torre de Control] Panel activo → http://localhost:${PORT}`)
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`[Torre de Control] Panel activo → http://n3.boxmine.xyz:${PORT}`)
+    console.log(`[Torre de Control] Tokens cargados: ${validTokens.size}`)
     console.log(`[Torre de Control] Password: ${PANEL_PASSWORD === 'marin2026' ? 'marin2026 (default)' : '(desde PANEL_PASSWORD)'}`)
   })
   
