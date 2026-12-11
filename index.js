@@ -91,18 +91,18 @@ if (methodCodeQR) {
   console.log(chalk.blueBright('1. Con código QR'))
   console.log(chalk.cyan('2. Con código de texto de 8 dígitos'))
   opcion = await ask(chalk.white('--> '))
-
+  
   while (!/^[1-2]$/.test(opcion)) {
     console.log(chalk.bold.redBright('No se permiten números que no sean 1 o 2, tampoco letras o símbolos especiales.'))
     opcion = await ask('--> ')
   }
-
+  
   if (opcion === '2') {
     console.log(chalk.bold.redBright(`\nPor favor, Ingrese el número de WhatsApp.`))
     console.log(chalk.bold.yellowBright('Ejemplo: +50764866337'))
     const phoneInput = await ask(chalk.bold.magentaBright('---> '))
     phoneNumber = normalizePhoneForPairing(phoneInput)
-
+    
     if (!phoneNumber || phoneNumber.length < 10) {
       console.log(chalk.red('Número inválido. Se usará el de settings.js si existe.'))
       phoneNumber = normalizePhoneForPairing(global.botNumber || global.owner[0] || '')
@@ -117,7 +117,7 @@ if (methodCodeQR) {
 async function startBot() {
   const { state, saveCreds } = await useMultiFileAuthState(authDir)
   const { version } = await fetchLatestBaileysVersion()
-
+  
   const sock = makeWASocket({
     version,
     cachedGroupMetadata: cachedGroupMetadata(() => sock),
@@ -132,12 +132,12 @@ async function startBot() {
     syncFullHistory: false,
     generateHighQualityLinkPreview: true
   })
-
+  
   global.client = sock
   let pairingRequested = false
-
+  
   sock.ev.on('creds.update', saveCreds)
-
+  
   // Generar código de emparejamiento si eligió opción 2
   if (opcion === '2' && !state.creds.registered) {
     setTimeout(async () => {
@@ -153,14 +153,14 @@ async function startBot() {
       }
     }, 2500)
   }
-
+  
   sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
     // Mostrar QR si eligió opción 1
     if (qr && opcion === '1') {
       console.log(chalk.yellow('\nEscanea este QR en WhatsApp > Dispositivos vinculados:'))
       qrcode.generate(qr, { small: true })
     }
-
+    
     // Fallback: si por alguna razón llega QR en modo pairing y aún no se pidió código
     if (qr && opcion === '2' && !pairingRequested && phoneNumber) {
       pairingRequested = true
@@ -172,20 +172,28 @@ async function startBot() {
         console.error(chalk.red('No se pudo generar el código:'), e.message)
       }
     }
-
+    
     if (connection === 'open') {
       initSettings(normalizeJid(sock.user.id))
       console.log(chalk.greenBright('\n✅ Bot conectado correctamente\n'))
-
+      
       const lids = await cargarLidsOwner(sock)
       if (!lids.length) {
         console.log(chalk.yellow('No se pudo averiguar el LID del owner automáticamente.'))
       }
+      
+      // ★ Torre de Control — arranca una sola vez
+      if (!global.__panelStarted) {
+        global.__panelStarted = true
+        import('./panel-server.js')
+          .then(({ startPanel }) => startPanel())
+          .catch(e => console.error(chalk.red('[Torre de Control] Error:'), e.message))
+      }
     }
-
+    
     if (connection === 'close') {
       const code = lastDisconnect?.error?.output?.statusCode
-
+      
       if (code === DisconnectReason.loggedOut) {
         console.log(chalk.red('Sesión cerrada desde el celular. Se borra la carpeta auth y hay que vincular otra vez. 🔒'))
         fs.rmSync(authDir, { recursive: true, force: true })
@@ -194,11 +202,11 @@ async function startBot() {
       } else {
         console.log(chalk.yellow(`Conexión cerrada (${code ?? 'desconocido'}), reconectando... 🔄`))
       }
-
+      
       setTimeout(() => startBot().catch(e => console.error(e)), 3000)
     }
   })
-
+  
   // ==================== EVENTOS ====================
   sock.ev.on('messages.upsert', ({ messages, type }) => {
     if (type !== 'notify') return
@@ -207,22 +215,22 @@ async function startBot() {
       handler(sock, raw).catch(e => console.error(chalk.red('❌ handler:'), e))
     }
   })
-
+  
   sock.ev.on('messages.update', updates => antideleteEvent(sock, updates))
-
+  
   sock.ev.on('group-participants.update', async update => {
     updateGroupParticipants(update)
     await welcomeEvent(sock, update)
     await detectParticipants(sock, update)
   })
-
+  
   sock.ev.on('groups.update', async updates => {
     for (const update of updates) {
       if (update.id) updateGroupInfo(update)
       await detectGroup(sock, update)
     }
   })
-
+  
   sock.ev.on('call', async calls => {
     const settings = global.db.data.settings[normalizeJid(sock.user?.id)]
     if (!settings?.anticall) return
