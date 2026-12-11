@@ -3,74 +3,102 @@ import { sendMedias } from '../../lib/helpers/media.js'
 import { descargar } from '../../lib/helpers/ytdlp.js'
 import { precios } from '../../lib/economia.js'
 
-async function downloadPin(url) {
-  let id = url.match(/pin\/(\d+)/)?.[1]
-  if (!id) {
-    const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(20_000) })
-    id = res.url.match(/pin\/(\d+)/)?.[1]
-  }
-  if (!id) throw new Error('pin no encontrado')
-
-  const info = await getJson(`https://widgets.pinterest.com/v3/pidgets/pins/info/?pin_ids=${id}`).catch(() => null)
-  const pin = info?.data?.[0]
-  if (pin?.images && !pin.videos) {
-    const mejor = Object.values(pin.images).sort((a, b) => b.width * b.height - a.width * a.height)[0].url
-    for (const link of [mejor.replace(/\/\d+x\//, '/originals/'), mejor]) {
-      const res = await fetch(link, { signal: AbortSignal.timeout(30_000) })
-      if (res.ok) return { video: false, buffer: Buffer.from(await res.arrayBuffer()) }
-    }
-  }
-
-  const [{ buffer }] = await descargar(`https://www.pinterest.com/pin/${id}/`, 'video')
-  return { video: true, buffer }
-}
-
-async function searchPins(query) {
-  const q = encodeURIComponent(query)
-  const data = encodeURIComponent(JSON.stringify({
-    options: { query, scope: 'pins', rs: 'typed', source_url: `/search/pins/?q=${query}&rs=typed` },
-    context: {}
-  }))
-  const link = `https://id.pinterest.com/resource/BaseSearchResource/get/?source_url=%2Fsearch%2Fpins%2F%3Fq%3D${q}%26rs%3Dtyped&data=${data}`
-
-  const res = await getJson(link, {
-    headers: {
-      accept: 'application/json, text/javascript, */*; q=0.01',
-      referer: 'https://id.pinterest.com/',
-      'x-requested-with': 'XMLHttpRequest',
-      'x-pinterest-pws-handler': 'www/index.js'
-    }
-  })
-
-  return (res?.resource_response?.data?.results || [])
-    .map(item => item.images?.orig?.url)
-    .filter(Boolean)
-}
-
 const maxResultados = 5
 const porDefecto = 1
 
+function extractUrls(payload) {
+  const candidates = [
+    payload?.data?.results,
+    payload?.data?.images,
+    payload?.data?.pins,
+    payload?.results,
+    payload?.images,
+    payload?.data,
+    payload?.result,
+  ]
+
+  for (const list of candidates) {
+    if (Array.isArray(list)) {
+      const urls = list
+        .map(item => {
+          if (typeof item === 'string') return item
+          return item?.url || item?.image || item?.src || item?.images?.orig?.url || item?.media_url || null
+        })
+        .filter(Boolean)
+      if (urls.length) return urls
+    }
+  }
+
+  const singleUrl =
+    payload?.data?.url ||
+    payload?.data?.video ||
+    payload?.data?.image ||
+    payload?.url ||
+    payload?.result?.url ||
+    (typeof payload?.data === 'string' ? payload.data : null) ||
+    (typeof payload?.result === 'string' ? payload.result : null)
+
+  return singleUrl ? [singleUrl] : []
+}
+
+async function fetchMediaBuffer(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(30_000) })
+  if (!res.ok) throw new Error(`HTTP ${res.status} al descargar media`)
+  const contentType = res.headers.get('content-type') || ''
+  const isVideo = contentType.includes('video') || /\.(mp4|mov|webm)(\?|$)/i.test(url)
+  return {
+    video: isVideo,
+    buffer: Buffer.from(await res.arrayBuffer()),
+  }
+}
+
+async function downloadPin(url) {
+  const endpoint = `${global.api.marin.url}/api/pinterest/download?apiKey=${encodeURIComponent(global.api.marin.key)}&url=${encodeURIComponent(url)}`
+  const json = await getJson(endpoint)
+  const [mediaUrl] = extractUrls(json)
+
+  if (mediaUrl) {
+    return await fetchMediaBuffer(mediaUrl)
+  }
+
+  const [{ buffer }] = await descargar(url, 'video')
+  return { video: true, buffer }
+}
+
+async function searchPins(query, limit) {
+  const endpoint = `${global.api.marin.url}/api/search/pinterest?apiKey=${encodeURIComponent(global.api.marin.key)}&query=${encodeURIComponent(query)}&limit=${limit}`
+  const json = await getJson(endpoint)
+  return extractUrls(json)
+}
+
 let handler = async (m, { conn, text, args, usedPrefix, command }) => {
-  if (!text) return m.reply(`_Usa *${usedPrefix + command} <búsqueda> <1-5>* (El número es la cantidad de imágenes que quieres)._`)
+  if (!text) {
+    return m.reply(`_Usa *${usedPrefix + command} <búsqueda> <1-5>* (El número es la cantidad de imágenes que quieres)._`)
+  }
 
   await m.espera(text.includes('https://') ? undefined : '🔍')
   try {
     if (text.includes('https://')) {
-      const { video, buffer } = await downloadPin(args[0])
-      await conn.sendMessage(m.chat, video ? { video: buffer, mimetype: 'video/mp4' } : { image: buffer }, { quoted: m })
+      const targetUrl = args.find(arg => arg.includes('https://')) || text.trim()
+      const { video, buffer } = await downloadPin(targetUrl)
+      await conn.sendMessage(
+        m.chat,
+        video ? { video: buffer, mimetype: 'video/mp4' } : { image: buffer },
+        { quoted: m },
+      )
       return
     }
 
     const [, busqueda, numero] = text.trim().match(/^(.*?)(?:\s+([1-5]))?$/)
-    const cantidad = numero ? Number(numero) : porDefecto
+    const cantidad = Math.min(numero ? Number(numero) : porDefecto, maxResultados)
 
-    const results = await searchPins(busqueda)
+    const results = await searchPins(busqueda, cantidad)
     if (!results.length) {
       await m.reply(`_No encontré resultados para *${busqueda}*._`)
       return false
     }
 
-    const medias = results.slice(0, Math.min(cantidad, maxResultados)).map(url => ({ type: 'image', url }))
+    const medias = results.slice(0, cantidad).map(url => ({ type: 'image', url }))
     await sendMedias(conn, m.chat, medias, m)
   } catch (e) {
     console.error('❌ pinterest:', e)
