@@ -1,14 +1,386 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="es" class="dark">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title></title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Torre de Control · Marin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            marin: {
+              950: '#0a0a0f',
+              900: '#0f1117',
+              800: '#161b22',
+              700: '#1c2333',
+              600: '#252d3d',
+              accent: '#f472b6',
+              accent2: '#a78bfa',
+              danger: '#ef4444',
+              warn: '#f59e0b',
+              ok: '#34d399'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .glass { background: rgba(22, 27, 34, 0.75); backdrop-filter: blur(12px); }
+    .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: #374151; border-radius: 9999px; transition: .2s;
+    }
+    .slider:before {
+      content: ""; position: absolute; height: 18px; width: 18px;
+      left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: .2s;
+    }
+    input:checked + .slider { background: #f472b6; }
+    input:checked + .slider:before { transform: translateX(20px); }
+    .card-hover:hover { border-color: #f472b633; box-shadow: 0 0 20px #f472b615; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0f1117; }
+    ::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+  </style>
 </head>
+<body class="bg-marin-950 text-gray-100 min-h-screen">
 
-<body>
-  
+  <!-- LOGIN -->
+  <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-marin-950">
+    <div class="w-full max-w-md mx-4">
+      <div class="glass border border-marin-600 rounded-2xl p-8 shadow-2xl">
+        <div class="text-center mb-8">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-marin-accent to-marin-accent2 mb-4">
+            <i data-lucide="radar" class="w-8 h-8 text-white"></i>
+          </div>
+          <h1 class="text-2xl font-bold tracking-tight">Torre de Control</h1>
+          <p class="text-gray-400 text-sm mt-1">Marin Kitagawa · MD</p>
+        </div>
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-1.5 uppercase tracking-wider">Contraseña</label>
+            <input type="password" id="password" autocomplete="current-password"
+              class="w-full bg-marin-900 border border-marin-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-marin-accent focus:ring-1 focus:ring-marin-accent transition"
+              placeholder="••••••••" required />
+          </div>
+          <p id="login-error" class="text-marin-danger text-sm hidden"></p>
+          <button type="submit"
+            class="w-full bg-gradient-to-r from-marin-accent to-marin-accent2 text-white font-semibold py-3 rounded-xl hover:opacity-90 transition flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            Entrar
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="hidden min-h-screen">
+    <header class="sticky top-0 z-40 glass border-b border-marin-700">
+      <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-marin-accent to-marin-accent2 flex items-center justify-center">
+            <i data-lucide="radar" class="w-4 h-4 text-white"></i>
+          </div>
+          <span class="font-semibold tracking-tight">Torre de Control</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="conn-badge" class="text-xs px-2.5 py-1 rounded-full bg-gray-700 text-gray-300">—</span>
+          <button onclick="logout()" class="text-gray-400 hover:text-white transition p-1.5 rounded-lg hover:bg-marin-700">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+      <!-- Status -->
+      <section>
+        <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Estado del Bot</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="glass border border-marin-700 rounded-xl p-4 card-hover transition">
+            <div class="flex items-center gap-2 text-gray-400 text-xs mb-1"><i data-lucide="wifi" class="w-3.5 h-3.5"></i> Estado</div>
+            <p id="stat-status" class="text-lg font-semibold">—</p>
+          </div>
+          <div class="glass border border-marin-700 rounded-xl p-4 card-hover transition">
+            <div class="flex items-center gap-2 text-gray-400 text-xs mb-1"><i data-lucide="phone" class="w-3.5 h-3.5"></i> Número</div>
+            <p id="stat-number" class="text-lg font-semibold font-mono">—</p>
+          </div>
+          <div class="glass border border-marin-700 rounded-xl p-4 card-hover transition">
+            <div class="flex items-center gap-2 text-gray-400 text-xs mb-1"><i data-lucide="cpu" class="w-3.5 h-3.5"></i> RAM</div>
+            <p id="stat-ram" class="text-lg font-semibold">—</p>
+          </div>
+          <div class="glass border border-marin-700 rounded-xl p-4 card-hover transition">
+            <div class="flex items-center gap-2 text-gray-400 text-xs mb-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> Uptime</div>
+            <p id="stat-uptime" class="text-lg font-semibold font-mono">—</p>
+          </div>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-3 items-center">
+          <span class="text-sm text-gray-400">Grupos: <b id="stat-groups" class="text-white">0</b></span>
+          <span class="text-sm text-gray-400">Usuarios: <b id="stat-users" class="text-white">0</b></span>
+          <button onclick="restartBot()"
+            class="ml-auto flex items-center gap-2 text-sm bg-marin-danger/20 text-marin-danger border border-marin-danger/40 px-4 py-2 rounded-xl hover:bg-marin-danger/30 transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i> Reiniciar Bot
+          </button>
+        </div>
+      </section>
+
+      <!-- Send Message -->
+      <section class="glass border border-marin-700 rounded-xl p-5">
+        <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i> Enviar Mensaje
+        </h2>
+        <div class="flex flex-col md:flex-row gap-3">
+          <select id="msg-jid" class="flex-1 bg-marin-900 border border-marin-600 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-marin-accent">
+            <option value="">Seleccionar grupo...</option>
+          </select>
+          <input id="msg-text" type="text" placeholder="Escribe el mensaje..."
+            class="flex-[2] bg-marin-900 border border-marin-600 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-marin-accent" />
+          <button onclick="sendMessage()"
+            class="bg-marin-accent text-white font-semibold px-5 py-2.5 rounded-xl hover:opacity-90 transition flex items-center gap-2 justify-center">
+            <i data-lucide="send" class="w-4 h-4"></i> Enviar
+          </button>
+        </div>
+        <p id="msg-feedback" class="text-sm mt-2 hidden"></p>
+      </section>
+
+      <!-- Groups -->
+      <section class="glass border border-marin-700 rounded-xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wider flex items-center gap-2">
+            <i data-lucide="users" class="w-3.5 h-3.5"></i> Gestión de Grupos
+          </h2>
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"></i>
+            <input id="group-search" type="text" placeholder="Buscar grupo..."
+              class="bg-marin-900 border border-marin-600 rounded-xl pl-9 pr-3 py-2 text-sm w-full sm:w-64 focus:outline-none focus:border-marin-accent"
+              oninput="filterGroups()" />
+          </div>
+        </div>
+        <div id="groups-list" class="space-y-2 max-h-[520px] overflow-y-auto pr-1">
+          <p class="text-gray-500 text-sm text-center py-8">Cargando grupos...</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let token = localStorage.getItem('marin_panel_token') || ''
+    let allGroups = []
+    const $ = id => document.getElementById(id)
+
+    async function api(path, opts = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) }
+      if (token) headers['X-Panel-Token'] = token
+      const res = await fetch(path, { ...opts, headers })
+      if (res.status === 401) { logout(); throw new Error('Sesión expirada') }
+      return res.json()
+    }
+
+    $('login-form').addEventListener('submit', async e => {
+      e.preventDefault()
+      $('login-error').classList.add('hidden')
+      try {
+        const data = await api('/api/login', {
+          method: 'POST',
+          body: JSON.stringify({ password: $('password').value })
+        })
+        if (data.ok) {
+          token = data.token
+          localStorage.setItem('marin_panel_token', token)
+          showDashboard()
+        } else {
+          $('login-error').textContent = data.error || 'Error'
+          $('login-error').classList.remove('hidden')
+        }
+      } catch (err) {
+        $('login-error').textContent = err.message
+        $('login-error').classList.remove('hidden')
+      }
+    })
+
+    function logout() {
+      token = ''
+      localStorage.removeItem('marin_panel_token')
+      $('dashboard').classList.add('hidden')
+      $('login-screen').classList.remove('hidden')
+    }
+
+    function showDashboard() {
+      $('login-screen').classList.add('hidden')
+      $('dashboard').classList.remove('hidden')
+      lucide.createIcons()
+      loadStatus()
+      loadGroups()
+      setInterval(loadStatus, 15000)
+    }
+
+    if (token) {
+      api('/api/status').then(() => showDashboard()).catch(() => logout())
+    }
+
+    function formatUptime(s) {
+      const d = Math.floor(s / 86400)
+      const h = Math.floor((s % 86400) / 3600)
+      const m = Math.floor((s % 3600) / 60)
+      const sec = Math.floor(s % 60)
+      if (d > 0) return `${d}d ${h}h ${m}m`
+      if (h > 0) return `${h}h ${m}m ${sec}s`
+      return `${m}m ${sec}s`
+    }
+
+    async function loadStatus() {
+      try {
+        const d = await api('/api/status')
+        if (!d.ok) return
+        const online = d.connected
+        $('stat-status').textContent = online ? 'En línea' : 'Desconectado'
+        $('stat-status').className = `text-lg font-semibold ${online ? 'text-marin-ok' : 'text-marin-danger'}`
+        $('conn-badge').textContent = online ? '● Online' : '● Offline'
+        $('conn-badge').className = `text-xs px-2.5 py-1 rounded-full ${online ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`
+        $('stat-number').textContent = d.number ? `+${d.number}` : '—'
+        $('stat-ram').textContent = `${d.ram?.usedMB || 0} MB`
+        $('stat-uptime').textContent = formatUptime(d.uptime || 0)
+        $('stat-groups').textContent = d.groups ?? 0
+        $('stat-users').textContent = d.users ?? 0
+      } catch {}
+    }
+
+    async function loadGroups() {
+      try {
+        const d = await api('/api/groups')
+        if (!d.ok) return
+        allGroups = d.groups || []
+        renderGroups(allGroups)
+        const sel = $('msg-jid')
+        sel.innerHTML = '<option value="">Seleccionar grupo...</option>'
+        allGroups.forEach(g => {
+          const opt = document.createElement('option')
+          opt.value = g.jid
+          opt.textContent = g.name
+          sel.appendChild(opt)
+        })
+      } catch {
+        $('groups-list').innerHTML = '<p class="text-red-400 text-sm text-center py-6">Error al cargar grupos</p>'
+      }
+    }
+
+    function filterGroups() {
+      const q = $('group-search').value.toLowerCase().trim()
+      const filtered = q
+        ? allGroups.filter(g => (g.name || '').toLowerCase().includes(q) || g.jid.includes(q))
+        : allGroups
+      renderGroups(filtered)
+    }
+
+    function renderGroups(list) {
+      const el = $('groups-list')
+      if (!list.length) {
+        el.innerHTML = '<p class="text-gray-500 text-sm text-center py-8">No hay grupos</p>'
+        return
+      }
+      el.innerHTML = list.map(g => `
+        <div class="bg-marin-900/60 border border-marin-700 rounded-xl p-3.5 hover:border-marin-600 transition">
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="min-w-0">
+              <p class="font-medium text-sm truncate">${escapeHtml(g.name)}</p>
+              <p class="text-xs text-gray-500 font-mono truncate">${g.jid}</p>
+            </div>
+            ${g.participants ? `<span class="text-xs text-gray-500 shrink-0">${g.participants} miembros</span>` : ''}
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${toggleHTML(g.jid, 'welcome', g.welcome, 'Bienvenida')}
+            ${toggleHTML(g.jid, 'detect', g.detect, 'Detect')}
+            ${toggleHTML(g.jid, 'antilink', g.antilink, 'Anti-Link')}
+            ${toggleHTML(g.jid, 'bot', g.bot, 'Bot activo')}
+            ${toggleHTML(g.jid, 'nsfw', g.nsfw, 'NSFW')}
+            ${toggleHTML(g.jid, 'antidelete', g.antidelete, 'Anti-Delete')}
+            ${toggleHTML(g.jid, 'antispam', g.antispam, 'Anti-Spam')}
+          </div>
+        </div>
+      `).join('')
+      lucide.createIcons()
+    }
+
+    function toggleHTML(jid, setting, value, label) {
+      const id = `t-${setting}-${jid.replace(/[^a-z0-9]/gi, '')}`
+      return `
+        <label class="flex items-center justify-between gap-2 bg-marin-800/50 rounded-lg px-2.5 py-2 cursor-pointer">
+          <span class="text-xs text-gray-300">${label}</span>
+          <div class="switch">
+            <input type="checkbox" id="${id}" ${value ? 'checked' : ''}
+              onchange="toggleSetting('${jid}', '${setting}', this.checked)" />
+            <span class="slider"></span>
+          </div>
+        </label>
+      `
+    }
+
+    async function toggleSetting(jid, setting, value) {
+      try {
+        const d = await api('/api/groups/toggle', {
+          method: 'POST',
+          body: JSON.stringify({ jid, setting, value })
+        })
+        if (d.ok) {
+          const g = allGroups.find(x => x.jid === jid)
+          if (g) g[setting] = value
+        }
+      } catch (e) {
+        alert('Error: ' + e.message)
+        loadGroups()
+      }
+    }
+
+    async function sendMessage() {
+      const jid = $('msg-jid').value
+      const text = $('msg-text').value.trim()
+      const fb = $('msg-feedback')
+      if (!jid || !text) {
+        fb.textContent = 'Selecciona un grupo y escribe un mensaje'
+        fb.className = 'text-sm mt-2 text-marin-warn'
+        fb.classList.remove('hidden')
+        return
+      }
+      try {
+        const d = await api('/api/send-message', {
+          method: 'POST',
+          body: JSON.stringify({ jid, text })
+        })
+        fb.textContent = d.ok ? '✓ Mensaje enviado' : (d.error || 'Error')
+        fb.className = `text-sm mt-2 ${d.ok ? 'text-marin-ok' : 'text-marin-danger'}`
+        fb.classList.remove('hidden')
+        if (d.ok) $('msg-text').value = ''
+      } catch (e) {
+        fb.textContent = e.message
+        fb.className = 'text-sm mt-2 text-marin-danger'
+        fb.classList.remove('hidden')
+      }
+    }
+
+    async function restartBot() {
+      if (!confirm('¿Reiniciar el bot? Se desconectará unos segundos.')) return
+      try {
+        await api('/api/restart', { method: 'POST' })
+        alert('Reinicio solicitado. Espera unos segundos...')
+      } catch (e) {
+        alert('Error: ' + e.message)
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+    }
+
+    lucide.createIcons()
+  </script>
 </body>
-
 </html>
