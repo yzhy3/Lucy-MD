@@ -1,9 +1,11 @@
 <img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=150&section=header&text=Marin-MD%20&FontSize=30&fontColor=FFFFFF&animation=fadeIn" width="100%"/> 
+
+## MARIN KITAGAWA V1 BOT
+
 <p align="center">
 <img src="https://files.catbox.moe/5mbwu1.gif" />
 <p/>
 
-## MARIN KITAGAWA V1 BOT
 
 <p align="center"
 <a href="https://github.com/yzhy3"><img title="Author" src="https://img.shields.io/badge/Marin MD-black?style=for-the-badge&logo=whatsApp"></a>
