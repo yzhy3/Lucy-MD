@@ -102,7 +102,8 @@ let handler = async (m, { conn, usedPrefix, user, chat }) => {
 ≡ \`Uptime :\` ${uptime}
 ≡ \`Bot status :\` ${mode}
 ≡ \`Database :\` ${rtotalreg} - ${totalreg}
-≡ \`Version :\` ${version}`
+≡ \`Version :\` ${version}
+`
     
     
     
