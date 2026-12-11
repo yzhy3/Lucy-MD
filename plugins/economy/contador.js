@@ -1,5 +1,5 @@
-import { initUser } from '../lib/database.js'
-import { caja } from '../lib/helpers/caja.js'
+import { initUser } from '../../lib/database.js'
+import { caja } from '../../lib/helpers/caja.js'
 
 let handler = async (m, { conn }) => {
 
