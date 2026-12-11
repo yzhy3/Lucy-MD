@@ -10,6 +10,7 @@ const tags = {
   dl: 'DESCARGAS 🚀',
   sticker: 'STICKER ❄️',
   bs: 'BUSCADORES 🔍',
+  games: 'JUEGOS 🎮',
   eco: 'ECONOMIA 🌱',
   host: 'BOXMINE ℹ️'
 }
