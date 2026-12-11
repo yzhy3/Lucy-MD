@@ -4,7 +4,7 @@
 <p/>
 
 <p align="center"
-<a href="https://github.com/yzhy3"><img title="Author" src="https://img.shields.io/badge/Marin-MD-black?style=for-the-badge&logo=whatsApp"></a>
+<a href="https://github.com/yzhy3"><img title="Author" src="https://img.shields.io/badge/Marin MD-black?style=for-the-badge&logo=whatsApp"></a>
 <p/>
 
 
