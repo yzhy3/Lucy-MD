@@ -3,7 +3,7 @@
 <img src="https://files.catbox.moe/5mbwu1.gif" />
 <p/>
 
-## MARIN MD BOT
+## MARIN KITAGAWA V1 BOT
 
 <p align="center"
 <a href="https://github.com/yzhy3"><img title="Author" src="https://img.shields.io/badge/Marin MD-black?style=for-the-badge&logo=whatsApp"></a>
