@@ -1,5 +1,3 @@
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=150&section=header&text=Marin-MD%20&FontSize=30&fontColor=FFFFFF&animation=fadeIn" width="100%"/> 
-
 <h1 align='center'> MARIN KITAGAWA BOT - MD ⭐️ </h1>
 
 <p align="center">
@@ -57,7 +55,8 @@ Marin-MD es un bot multifunción para WhatsApp impulsado por la librería `Baile
 </div>
 
 <p align="center">
-  <a href="https://github.com/SEBASby10"> </a>
+  <a href="https://github.com/SEBASby10">
+  <img src="https://github.com/SEBASby10.png" />
+  </a>
 </p>
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=150&section=footer" width="100%"/>
