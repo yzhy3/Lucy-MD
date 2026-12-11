@@ -1,7 +1,7 @@
 import { tag, leerDatos, elegirSinRepetir } from '../../lib/simple.js'
 import { normalizeJid } from '../../lib/helpers/jid.js'
 import { caja } from '../../lib/helpers/caja.js'
-import { economia } from '../../lib/economy.js'
+import { economia } from '../../lib/economia.js'
 
 const minimo = 3
 const maximo = 10
