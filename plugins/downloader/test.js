@@ -4,10 +4,18 @@ import { precios, mensajeSinDiamantes } from '../../lib/economia.js'
 const api = 'https://celestapi.qzz.io'
 const key = 'marin-bot'
 
+// Cambia esta URL por la base donde corre tu archivo Express con /download/ytvideo
+const ytVideoApi = (process.env.YTVVIDEO_API_URL || 'https://tu-api.com').replace(/\/+$/, '')
+
 const comandosAudio = ['play', 'ytmp3', 'yt']
 const comandosVideo = ['play2', 'ytmp4', 'yt2']
 
-const esLink = texto => /youtube\.com|youtu\.be/.test(texto || '')
+const esLink = texto => /(?:youtube\.com|youtu\.be)/.test(texto || '')
+const extraerId = url => {
+  const match = url?.match(/(?:v=|\/(?:shorts|embed|v)\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/)
+  return match ? match[1] : null
+}
+
 const precio = command => comandosVideo.includes(command) ? precios.videoYoutube : precios.descarga
 
 let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
@@ -35,30 +43,53 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
       }
     } else {
       const url = args[0]
-      const id = url.split('v=')[1]?.split('&')[0] || url.split('/').pop().split('?')[0]
-      video = { ...(await yts({ videoId: id }).catch(() => null)), url }
+      const id = extraerId(url)
+      const info = id ? await yts({ videoId: id }).catch(() => null) : null
+      video = { ...info, url }
     }
 
     const videoUrl = video.url || args[0]
 
-    // 2. Consultar a la api 
-    
-    const dlEndpoint = `${api}/api/download/ytaudio?url=${encodeURIComponent(videoUrl)}&apiKey=${encodeURIComponent(key)}`
+    let title = video.title || 'YouTube'
+    let canal = video.author?.name || 'Desconocido'
+    let duracion = video.timestamp || ''
+    let thumbnail = video.thumbnail || null
+    let mediaUrl = null
 
-    const resDl = await fetch(dlEndpoint).then(r => r.json())
-    const payload = resDl?.result || resDl?.data || {}
-    const dl = payload.download_url || payload.dl
+    if (isAudio) {
+      // 2A. Audio con celestapi
+      const dlEndpoint = `${api}/api/download/ytaudio?url=${encodeURIComponent(videoUrl)}&apiKey=${encodeURIComponent(key)}`
+      const resDl = await fetch(dlEndpoint).then(r => r.json())
+      const payload = resDl?.result || resDl?.data || {}
+      mediaUrl = payload.download_url || payload.dl || payload.url
 
-    if (!resDl?.status || !dl) {
-      console.error('Error en respuesta API:', resDl)
-      await m.reply(global.messages?.error || '_No se pudo descargar desde la API._')
-      return false
+      if (!resDl?.status || !mediaUrl) {
+        console.error('Error en respuesta API audio:', resDl)
+        await m.reply(global.messages?.error || '_No se pudo descargar el audio desde la API._')
+        return false
+      }
+
+      title = payload.title || title
+      canal = payload.channel || payload.author || canal
+      duracion = payload.duration || duracion
+      thumbnail = payload.thumbnail || thumbnail
+    } else {
+      // 2B. Video con tu endpoint /download/ytvideo
+      const metaEndpoint = `${ytVideoApi}/download/ytvideo?url=${encodeURIComponent(videoUrl)}&quality=360`
+      const resMeta = await fetch(metaEndpoint).then(r => r.json())
+
+      if (!resMeta?.status || !resMeta?.result) {
+        console.error('Error en respuesta API video:', resMeta)
+        await m.reply(resMeta?.error || global.messages?.error || '_No se pudo preparar el video._')
+        return false
+      }
+
+      title = resMeta.result.title || title
+      thumbnail = resMeta.result.thumbnail || thumbnail
+
+      // Pedimos el stream directo a tu servidor para evitar bloqueos de headers/IP en el enlace final
+      mediaUrl = `${ytVideoApi}/download/ytvideo?url=${encodeURIComponent(videoUrl)}&quality=360&download=stream`
     }
-
-    const title = payload.title || video.title || 'YouTube'
-    const canal = payload.channel || payload.author || video.author?.name || 'Desconocido'
-    const duracion = payload.duration || video.timestamp || ''
-    const thumbnail = payload.thumbnail || video.thumbnail || null
 
     if (!conLink && costo > 0) {
       user.diamonds -= costo
@@ -79,11 +110,18 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
       await m.reply(caption)
     }
 
-    // 4. Descargar el archivo en Buffer desde el enlace devuelto por tu API
-    const mediaRes = await fetch(dl)
-    if (!mediaRes.ok) throw new Error(`Error al bajar archivo (HTTP ${mediaRes.status})`)
-    const mediaBuffer = Buffer.from(await mediaRes.arrayBuffer())
+    // 4. Descargar el archivo en Buffer
+    const mediaRes = await fetch(mediaUrl)
+    if (!mediaRes.ok) {
+      throw new Error(`Error al bajar archivo (HTTP ${mediaRes.status})`)
+    }
 
+    const contentType = mediaRes.headers.get('content-type') || ''
+    if (contentType.includes('application/json') || contentType.includes('text/html')) {
+      throw new Error(`La respuesta no es un archivo multimedia (Content-Type: ${contentType})`)
+    }
+
+    const mediaBuffer = Buffer.from(await mediaRes.arrayBuffer())
     if (!mediaBuffer.length) {
       await m.reply('_Error al procesar el archivo descargado._')
       return false
@@ -127,6 +165,6 @@ handler.descarga = true
 handler.registered = true
 handler.help = ['play', 'play2']
 handler.tags = ['dl']
-handler.diamonds = (m, { args, command }) => esLink(args[0]) ? precio(command) : 0
+handler.diamonds = (m, { args = [], command }) => esLink(args[0]) ? precio(command) : 0
 
 export default handler
