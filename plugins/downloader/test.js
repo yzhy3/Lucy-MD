@@ -7,23 +7,8 @@ const key = 'marin-bot'
 const comandosAudio = ['play', 'ytmp3', 'yt']
 const comandosVideo = ['play2', 'ytmp4', 'yt2']
 
-const esLink = texto => /(?:youtube\.com|youtu\.be)/.test(texto || '')
-const extraerId = url => {
-  const match = url?.match(/(?:v=|\/(?:shorts|embed|v)\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/)
-  return match ? match[1] : null
-}
-
+const esLink = texto => /youtube\.com|youtu\.be/.test(texto || '')
 const precio = command => comandosVideo.includes(command) ? precios.videoYoutube : precios.descarga
-
-async function fetchJsonSafe(url) {
-  const res = await fetch(url)
-  const raw = await res.text()
-  try {
-    return JSON.parse(raw)
-  } catch {
-    throw new Error(`La API no devolvió JSON (HTTP ${res.status}): ${raw.slice(0, 120)}`)
-  }
-}
 
 let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
   if (!text) return m.reply('_Escribe lo que quieres buscar._')
@@ -50,23 +35,21 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
       }
     } else {
       const url = args[0]
-      const id = extraerId(url)
-      const info = id ? await yts({ videoId: id }).catch(() => null) : null
-      video = { ...info, url }
+      const id = url.split('v=')[1]?.split('&')[0] || url.split('/').pop().split('?')[0]
+      video = { ...(await yts({ videoId: id }).catch(() => null)), url }
     }
 
     const videoUrl = video.url || args[0]
 
-    // 2. Consultar a la API
-    const dlEndpoint = isAudio
-      ? `${api}/api/download/ytaudio?url=${encodeURIComponent(videoUrl)}&apiKey=${encodeURIComponent(key)}`
-      : `${api}/api/download/ytvideo?url=${encodeURIComponent(videoUrl)}&quality=720&apiKey=${encodeURIComponent(key)}`
+    // 2. Consultar a la api 
+    
+    const dlEndpoint = `${api}/api/download/ytaudio?url=${encodeURIComponent(videoUrl)}&apiKey=${encodeURIComponent(key)}`
 
-    const resDl = await fetchJsonSafe(dlEndpoint)
+    const resDl = await fetch(dlEndpoint).then(r => r.json())
     const payload = resDl?.result || resDl?.data || {}
-    const dl = payload.download_url || payload.dl || payload.url
+    const dl = payload.download_url || payload.dl
 
-    if (!resDl?.status || !dl || !/^https?:\/\//i.test(dl)) {
+    if (!resDl?.status || !dl) {
       console.error('Error en respuesta API:', resDl)
       await m.reply(global.messages?.error || '_No se pudo descargar desde la API._')
       return false
@@ -96,16 +79,11 @@ let handler = async (m, { conn, args, text, command, user, usedPrefix }) => {
       await m.reply(caption)
     }
 
-    // 4. Descargar el archivo en Buffer desde el enlace devuelto por la API
+    // 4. Descargar el archivo en Buffer desde el enlace devuelto por tu API
     const mediaRes = await fetch(dl)
     if (!mediaRes.ok) throw new Error(`Error al bajar archivo (HTTP ${mediaRes.status})`)
-
-    const contentType = mediaRes.headers.get('content-type') || ''
-    if (contentType.includes('text/html') || contentType.includes('application/json')) {
-      throw new Error(`El enlace de descarga devolvió ${contentType} en vez de multimedia`)
-    }
-
     const mediaBuffer = Buffer.from(await mediaRes.arrayBuffer())
+
     if (!mediaBuffer.length) {
       await m.reply('_Error al procesar el archivo descargado._')
       return false
@@ -149,6 +127,6 @@ handler.descarga = true
 handler.registered = true
 handler.help = ['play', 'play2']
 handler.tags = ['dl']
-handler.diamonds = (m, { args = [], command }) => esLink(args[0]) ? precio(command) : 0
+handler.diamonds = (m, { args, command }) => esLink(args[0]) ? precio(command) : 0
 
 export default handler
